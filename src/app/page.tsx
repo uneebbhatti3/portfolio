@@ -266,6 +266,22 @@ export default function Home() {
                     experience, building the backend, and learning what it takes
                     to make software work beyond the happy path.
                   </p>
+                  <span className="relative inline-flex overflow-hidden rounded-full p-px">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -inset-full animate-[spin_3s_linear_infinite] bg-[conic-gradient(from_0deg,transparent_0_65%,var(--acc)_100%)]"
+                    />
+                    <Button
+                      href="/Uneeb-Bhatti-Resume.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="primary"
+                      className="relative"
+                    >
+                      Resume
+                      <ArrowUpRight aria-hidden="true" className="size-4" />
+                    </Button>
+                  </span>
                 </div>
               </Card>
 
@@ -555,6 +571,14 @@ export default function Home() {
         <Container className="flex flex-wrap items-center justify-between gap-5 font-mono text-[11px] tracking-[.12em] text-mut uppercase">
           <span>© {new Date().getFullYear()} Uneeb Bhatti</span>
           <div className="flex flex-wrap gap-6">
+            <Link
+              href="/Uneeb-Bhatti-Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors duration-200 hover:text-fg"
+            >
+              Resume ↗
+            </Link>
             {socialLinks.map((social) => (
               <Link
                 key={social.label}

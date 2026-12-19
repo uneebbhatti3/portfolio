@@ -162,7 +162,7 @@ export default function Assistant() {
 
   return (
     <div
-      className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-40 flex pointer-events-none flex-col items-end gap-2"
+      className="fixed left-4 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-40 flex pointer-events-none flex-col items-start gap-2"
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) close();
       }}
@@ -172,7 +172,7 @@ export default function Assistant() {
         aria-label="Chat with Bloop"
         inert={!open}
         className={cn(
-          "flex h-[min(28rem,calc(100svh-12rem))] w-[min(22rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-[0_12px_40px_rgba(0,0,0,.14)] backdrop-blur-xl",
+          "flex h-[min(28rem,calc(100svh-12rem))] w-[min(22rem,calc(100vw-2rem))] origin-bottom-left flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-[0_12px_40px_rgba(0,0,0,.14)] backdrop-blur-xl",
           "transition-[opacity,transform] duration-200 ease-emil",
           open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-[.97] opacity-0",
         )}

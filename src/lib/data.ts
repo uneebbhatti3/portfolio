@@ -59,7 +59,7 @@ export const siteUrl = (
 ).replace(/\/+$/, '');
 
 /** ISO date of the last meaningful content update; used by JSON-LD and the sitemap. */
-export const lastUpdated = '2026-11-10';
+export const lastUpdated = '2026-12-19';
 
 export const siteDescription =
   'Uneeb Bhatti is a full-stack developer in Lahore, Pakistan, building web products and AI agents with Next.js, TypeScript, Node.js and PostgreSQL.';
@@ -84,6 +84,22 @@ export const contact = {
 };
 
 export const projects: Project[] = [
+  {
+    title: 'StartupsClub',
+    year: '2026 - Present',
+    href: 'https://www.startupsclub.one/',
+    image: '/work/startupsclub.png',
+    desc: 'Accountability platform for founders and developers: a daily standup, ship logs from GitHub commits, small clubs and six-week seasons. Built as my Final Year Project in a team of three, where I lead the backend (NestJS API, Prisma, PostgreSQL, Docker, CI/CD). The public site and waitlist are live.',
+    tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
+  },
+  {
+    title: 'Hazri',
+    year: '2026 - Present',
+    href: 'https://hazri.io/',
+    image: '/work/hazri.png',
+    desc: 'Multi-tenant school management SaaS for Pakistani schools, in English and Urdu. Covers attendance, fees, exams, timetables and notices, with separate access for owners, teachers, accounts staff and parents. Currently in development.',
+    tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
+  },
   {
     title: 'The Buff',
     year: '2026 - Present',
@@ -132,6 +148,7 @@ export const talks: Talk[] = [
 ];
 
 export const experience: ExperienceEntry[] = [
+  { role: 'Web Development Lead', org: 'ACM-UMT', when: 'Nov 2025 - Present' },
   // { role: "Founder", org: "Codemaven Solutions", when: "Jul 2024 – May 2026" },
   {
     role: 'Backend Developer Intern',
@@ -151,7 +168,7 @@ export const education: Education[] = [
   {
     degree: 'Bachelor of Science in Information Technology (BSIT)',
     institution: 'University of Management and Technology (UMT)',
-    year: '2023 - Present',
+    year: '2023 - Expected 2027',
     logo: '/umt.png',
   },
   {
