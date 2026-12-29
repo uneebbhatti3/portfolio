@@ -1,5 +1,17 @@
 # Redesign plan
 
+## Second round: what the site looks like now
+
+The first hero was rejected as generic. This section wins over everything below it.
+
+- Background is neutral near-black (`#0e0f10`). Blue is used only for buttons and the ASCII shape.
+- The name and headings use Instrument Sans. Martian Mono is for the terminal, the shape and small labels.
+- The knot is smaller and has no pause button. One link in the footer and the `motion` command pause every animation.
+- Magic UI: Bento Grid holds Work and About, Animated List holds Experience, Animated Beam draws the workshop agent, Icon Cloud sits beside the toolkit, Orbiting Circles surround Bloop, Globe is in Contact.
+- Toolkit repeats the previous site's section, icons included.
+- Token Talent HR has no link: its domain now serves a gambling site.
+- On phones Bloop opens from the menu, the About card or `ask`, so it never covers text.
+
 ## Decisions after review
 
 These override anything below that differs.
@@ -10,8 +22,6 @@ These override anything below that differs.
 - Community photos use placeholder images in `public/` until real ones are supplied.
 - Project GitHub repositories are not shown, so the GitHub activity feed and Animated List are dropped.
 - Prisma joins Backend & Data.
-
-Status: waiting for approval. Nothing has been installed and no site code has changed.
 
 The idea: the terminal drives the page. `shape torus` morphs the ASCII knot beside it, `open hazri` goes to the project. Everything else stays quiet, and the whole site works without the terminal.
 
