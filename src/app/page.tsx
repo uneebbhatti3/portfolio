@@ -424,7 +424,7 @@ export default function Home() {
                       Résumé
                     </Link>
                   </Button>
-                  <p className="ml-2 text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground sm:ml-2">
                     It&apos;s <LahoreTime /> here in Lahore
                   </p>
                 </div>

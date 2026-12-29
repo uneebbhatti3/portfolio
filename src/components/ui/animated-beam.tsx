@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState, type RefObject } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 
@@ -71,8 +71,6 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
   paused = false,
 }) => {
   const id = useId();
-  const reducedMotion = useReducedMotion();
-  const still = reducedMotion || paused;
   const [pathD, setPathD] = useState('');
   const [svgDimensions, setSvgDimensions] = useState({ width: 0, height: 0 });
 
@@ -167,7 +165,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
         strokeOpacity={pathOpacity}
         strokeLinecap="round"
       />
-      {!still && (
+      {!paused && (
         <path
           d={pathD}
           strokeWidth={pathWidth}
@@ -176,7 +174,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
           strokeLinecap="round"
         />
       )}
-      {!still && (
+      {!paused && (
         <defs>
           <motion.linearGradient
             className="transform-gpu"

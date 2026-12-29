@@ -102,7 +102,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* The orbit's keyframes also place its icons; usePlaying keeps it paused. */
+  *:not(.animate-orbit),
   ::before,
   ::after {
     animation: none !important;
