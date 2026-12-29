@@ -16,8 +16,6 @@ export type BloopProps = {
   shadowOpacity?: number;
   /** Size Bloop from the outside: the component fills its parent. */
   className?: string;
-  label?: string;
-  onPoke?: () => void;
 };
 
 const W = 72; // sphere width segments
@@ -29,20 +27,18 @@ const MOODS: Mood[] = ["idle", "listening", "thinking", "speaking"];
 
 export default function Bloop({
   mood = "idle",
-  color = "#4fdba5",
+  color = "#7597eb",
   jiggle = 1,
   shadowOpacity = 0.3,
   className,
-  label = "Bloop, the portfolio assistant. Press Enter to poke it.",
-  onPoke,
 }: BloopProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   // The scene is built once. Props are mirrored into a ref and read inside the
   // animation loop, so a mood change never restarts WebGL.
-  const live = useRef({ mood, color, jiggle, shadowOpacity, onPoke });
+  const live = useRef({ mood, color, jiggle, shadowOpacity });
   useEffect(() => {
-    live.current = { mood, color, jiggle, shadowOpacity, onPoke };
+    live.current = { mood, color, jiggle, shadowOpacity };
   });
 
   useEffect(() => {
@@ -334,7 +330,6 @@ export default function Bloop({
     let doubleDone = false;
 
     const poke = () => {
-      live.current.onPoke?.();
       if (J.air || pokeTimer >= 0) {
         energy = Math.min(1, energy + 0.4);
         return;
@@ -524,16 +519,9 @@ export default function Bloop({
       onMove(e);
       poke();
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        poke();
-      }
-    };
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
     host.addEventListener("pointerdown", onDown);
-    host.addEventListener("keydown", onKey);
 
     /* ---------- Size, visibility, loop ---------- */
     const resize = () => {
@@ -574,7 +562,6 @@ export default function Bloop({
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       host.removeEventListener("pointerdown", onDown);
-      host.removeEventListener("keydown", onKey);
       ro.disconnect();
       io.disconnect();
       scene.traverse((o) => {
@@ -595,12 +582,10 @@ export default function Bloop({
     <div
       ref={hostRef}
       className={cn(
-        "relative size-full cursor-pointer touch-manipulation rounded-full outline-none focus-visible:ring-2 focus-visible:ring-acc",
+        "relative size-full touch-manipulation",
         className,
       )}
-      role="button"
-      tabIndex={0}
-      aria-label={label}
+      aria-hidden="true"
     />
   );
 }

@@ -4,6 +4,8 @@ export interface NavLink {
 }
 
 export interface Project {
+  /** Used by the terminal (`open <slug>`) and the section anchor. */
+  slug: string;
   title: string;
   year: string;
   href: string;
@@ -59,16 +61,17 @@ export const siteUrl = (
 ).replace(/\/+$/, '');
 
 /** ISO date of the last meaningful content update; used by JSON-LD and the sitemap. */
-export const lastUpdated = '2026-12-19';
+export const lastUpdated = '2026-12-30';
 
 export const siteDescription =
   'Uneeb Bhatti is a full-stack developer in Lahore, Pakistan, building web products and AI agents with Next.js, TypeScript, Node.js and PostgreSQL.';
 
+export const resumePath = '/Uneeb-Bhatti-Resume.pdf';
+
 export const navLinks: NavLink[] = [
   { label: 'Work', href: '#work' },
-  { label: 'Talks', href: '#talks' },
+  { label: 'Workshop', href: '#talks' },
   { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -85,6 +88,7 @@ export const contact = {
 
 export const projects: Project[] = [
   {
+    slug: 'startupsclub',
     title: 'StartupsClub',
     year: '2026 - Present',
     href: 'https://www.startupsclub.one/',
@@ -93,6 +97,7 @@ export const projects: Project[] = [
     tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
   },
   {
+    slug: 'hazri',
     title: 'Hazri',
     year: '2026 - Present',
     href: 'https://hazri.io/',
@@ -101,6 +106,7 @@ export const projects: Project[] = [
     tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
   },
   {
+    slug: 'the-buff',
     title: 'The Buff',
     year: '2026 - Present',
     href: 'https://thebuffdetailing.vercel.app/',
@@ -109,22 +115,25 @@ export const projects: Project[] = [
     tags: ['Next.js', 'TypeScript', 'Prisma', 'shadcn/ui', 'Google ADK'],
   },
   {
+    slug: 'almtraders',
     title: 'AlmTraders',
     year: '2024',
     href: 'https://www.almtraders.org/',
     image: '/work/almtraders.webp',
-    desc: 'B2B website for an IT hardware wholesaler, focused on clear product positioning, international customers and search-friendly implementation.',
+    desc: 'B2B website for an IT hardware wholesaler. I built the original site in 2024; it has since been redesigned by someone else.',
     tags: ['Next.js', 'TypeScript', 'Tailwind'],
   },
   {
+    slug: 'sysvelop',
     title: 'Sysvelop',
     year: '2024',
     href: 'https://www.sysvelop.com/',
     image: '/work/sysvelop.webp',
-    desc: 'Website for a software house company, designed and built with a lead-capture flow and excellent Lighthouse performance.',
+    desc: 'Website for a software house company, designed and built with a HubSpot lead-capture flow.',
     tags: ['Next.js', 'shadcn/ui', 'HubSpot'],
   },
   {
+    slug: 'token-talent-hr',
     title: 'Token Talent HR',
     year: '2024',
     href: 'https://tokentalent.co/',
@@ -142,8 +151,9 @@ export const talks: Talk[] = [
     when: '24 Oct 2026',
     duration: '1 hour',
     audience: 'Open to everyone, technical and non-technical',
-    desc: 'A live, hands-on session on building AI agents, pitched at a mixed technical and non-technical audience. We live-coded a customer support agent in TypeScript with Google ADK on Node.js, backed by a PostgreSQL database through Prisma. It was a single agent with several tools, including a write tool, so it could take real actions instead of only answering questions. The repository was shared so attendees could code along.',
+    desc: 'A live, hands-on session on building AI agents, pitched at a mixed technical and non-technical audience. We live-coded a customer support agent in TypeScript with Google ADK on Node.js, backed by a PostgreSQL database through Prisma. The agent verifies a customer, then looks up their orders. Adding a tool that opens support tickets was left as an exercise for the audience, and the repository is public.',
     tags: ['Google ADK', 'TypeScript', 'Node.js', 'Prisma', 'PostgreSQL'],
+    href: 'https://github.com/uneebbhatti3/customer-support-agent',
   },
 ];
 
@@ -199,6 +209,7 @@ export const skillGroups: SkillGroup[] = [
       { label: 'Node.js', icon: 'nodejs' },
       { label: 'Express', icon: 'expressjs', mono: true },
       { label: 'PostgreSQL', icon: 'postgresql' },
+      { label: 'Prisma', icon: 'prisma', mono: true },
       { label: 'MongoDB', icon: 'mongodb' },
       { label: 'NestJS', icon: 'nestjs' },
     ],
