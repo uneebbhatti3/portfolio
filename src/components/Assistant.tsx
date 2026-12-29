@@ -12,12 +12,15 @@ import Image from "next/image";
 import { ArrowUp, X } from "lucide-react";
 import BloopText from "@/components/BloopText";
 import { deriveMood, useHeldMood, type ChatStatus } from "@/components/bloop-mood";
-import { askBloop, describeError, MAX_QUESTION_LENGTH } from "@/lib/ask-bloop";
+import { askBloop, describeError, MAX_MESSAGE_LENGTH } from "@/lib/ask-bloop";
 import { cn } from "@/lib/cn";
 import { useInView } from "@/lib/use-in-view";
 
-// three.js is only worth its weight once someone shows interest in Bloop.
-const Bloop = dynamic(() => import("@/components/Bloop"), { ssr: false });
+const StillBloop = () => <Image src="/bloop.webp" alt="" width={56} height={56} className="size-full" />;
+
+// Loads three.js, so it waits until someone reaches for Bloop.
+const loadBloop = () => import("@/components/Bloop");
+const Bloop = dynamic(loadBloop, { ssr: false, loading: StillBloop });
 
 interface ChatMessage {
   id: string;
@@ -34,7 +37,6 @@ export default function Assistant() {
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [error, setError] = useState<string | null>(null);
   const [inputActive, setInputActive] = useState(false);
-  const [awake, setAwake] = useState(false);
 
   const bloopRef = useRef<HTMLButtonElement>(null);
   const terminalRef = useRef<HTMLElement>(null);
@@ -84,7 +86,7 @@ export default function Assistant() {
 
     try {
       await askBloop(
-        history.map(({ role, content }) => ({ role, content })),
+        history,
         controller.signal,
         (reply) => {
           setStatus("streaming");
@@ -188,7 +190,7 @@ export default function Assistant() {
             onFocus={() => setInputActive(true)}
             onBlur={() => setInputActive(false)}
             placeholder="Ask something…"
-            maxLength={MAX_QUESTION_LENGTH}
+            maxLength={MAX_MESSAGE_LENGTH}
             className="max-h-28 min-h-10 flex-1 resize-none rounded-sm bg-transparent px-3 py-2.5 text-base outline-offset-0 placeholder:text-muted-foreground sm:text-sm"
           />
           <button
@@ -208,19 +210,15 @@ export default function Assistant() {
         aria-expanded={open}
         aria-controls="assistant-panel"
         aria-label={open ? "Close the chat with Bloop" : "Chat with Bloop, my assistant"}
-        onPointerEnter={() => setAwake(true)}
-        onFocus={() => setAwake(true)}
+        onPointerEnter={() => void loadBloop()}
+        onFocus={() => void loadBloop()}
         onClick={() => (open ? close() : setOpen(true))}
         className={cn(
           "pointer-events-auto relative size-14 rounded-full",
           terminalInView && !open && "max-lg:invisible",
         )}
       >
-        {awake ? (
-          <Bloop mood={mood} />
-        ) : (
-          <Image src="/bloop.webp" alt="" width={56} height={56} className="size-full" />
-        )}
+        {open ? <Bloop mood={mood} /> : <StillBloop />}
       </button>
     </div>
   );

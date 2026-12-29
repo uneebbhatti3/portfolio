@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { goTo, useConsole } from '@/components/Console';
 import {
   CommandDialog,
@@ -42,16 +42,18 @@ export default function CommandPalette({
 }: CommandPaletteProps) {
   const { run } = useConsole();
   const [query, setQuery] = useState('');
+  // The open dialog locks scrolling and takes focus back as it closes, so the
+  // chosen command waits until then.
+  const pending = useRef<(() => void) | null>(null);
   const question = query.replace(/^\s*ask\s+/i, '').trim();
 
   const select = (input: string, showsInHero?: boolean) => {
-    onOpenChange(false);
-    setQuery('');
-    // The dialog locks scrolling until it has closed.
-    window.setTimeout(() => {
+    pending.current = () => {
       if (showsInHero) goTo('top');
       run(input);
-    }, 0);
+    };
+    onOpenChange(false);
+    setQuery('');
   };
 
   return (
@@ -61,6 +63,12 @@ export default function CommandPalette({
       title="Run a command"
       description="Search the same commands the terminal understands."
       showCloseButton={false}
+      onCloseAutoFocus={(event) => {
+        if (!pending.current) return;
+        event.preventDefault();
+        pending.current();
+        pending.current = null;
+      }}
     >
       <CommandInput
         value={query}

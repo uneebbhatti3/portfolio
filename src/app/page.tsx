@@ -89,7 +89,7 @@ export default function Home() {
             </div>
 
             {/* Runs past the right edge of the window on wide screens. */}
-            <AsciiShape className="mt-4 h-[230px] md:h-[380px] lg:absolute lg:top-0 lg:right-[calc(50%-min(62.5vw,25vw+480px))] lg:mt-0 lg:aspect-[860/760] lg:h-auto lg:w-[min(67vw,860px)]" />
+            <AsciiShape className="mt-4 h-[230px] md:h-[380px] lg:absolute lg:top-0 lg:right-[calc(50%-min(62.5vw,37.5vw+320px))] lg:mt-0 lg:aspect-[860/760] lg:h-auto lg:w-[min(67vw,860px)]" />
 
             <div className="relative z-10 mt-2 lg:mt-6 lg:w-[min(47%,560px)]">
               <HeroTerminal />

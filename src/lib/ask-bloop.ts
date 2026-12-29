@@ -7,7 +7,7 @@ export interface ChatTurn {
 const CHAT_ENDPOINT = '/api/chat';
 
 /** The route rejects longer messages, so the inputs stop here too. */
-export const MAX_QUESTION_LENGTH = 2000;
+export const MAX_MESSAGE_LENGTH = 2000;
 
 const BUSY_MESSAGE =
   'Bloop is getting a lot of questions right now. Please try again in a moment.';
@@ -29,7 +29,13 @@ export async function askBloop(
   const response = await fetch(CHAT_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages }),
+    // Bloop's own earlier replies can be over the limit as well.
+    body: JSON.stringify({
+      messages: messages.map(({ role, content }) => ({
+        role,
+        content: content.slice(0, MAX_MESSAGE_LENGTH),
+      })),
+    }),
     signal,
   });
   if (!response.ok || !response.body) throw new Error(String(response.status));

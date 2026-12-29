@@ -20,7 +20,7 @@ import {
   Terminal,
   TypingAnimation,
 } from '@/components/ui/terminal';
-import { MAX_QUESTION_LENGTH } from '@/lib/ask-bloop';
+import { MAX_MESSAGE_LENGTH } from '@/lib/ask-bloop';
 import { completeInput } from '@/lib/commands';
 import { shapeNames } from '@/lib/shapes';
 import { useReducedMotion } from '@/lib/use-media-query';
@@ -138,6 +138,7 @@ export default function HeroTerminal() {
         output={{
           ref: outputRef,
           role: 'log',
+          className: '-outline-offset-2',
           tabIndex: 0,
           'aria-label': 'Terminal output',
           // Announce whole results, not each typed or streamed character.
@@ -146,7 +147,7 @@ export default function HeroTerminal() {
         }}
         footer={
           <div className="border-t">
-            <form onSubmit={onSubmit} className="flex items-center px-4">
+            <form onSubmit={onSubmit} className="flex items-center px-4 -outline-offset-2 outline-ring has-focus-visible:outline-2">
               <label htmlFor="terminal-input" className="sr-only">
                 Terminal command. Type help to list commands.
               </label>
@@ -156,7 +157,7 @@ export default function HeroTerminal() {
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
                 onKeyDown={onKeyDown}
-                maxLength={MAX_QUESTION_LENGTH}
+                maxLength={MAX_MESSAGE_LENGTH}
                 placeholder="Type a command"
                 autoComplete="off"
                 autoCapitalize="none"

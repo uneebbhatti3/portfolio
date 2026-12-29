@@ -107,7 +107,7 @@ export function createAsciiRenderer(
     const cosYaw = Math.cos(turn);
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
-    const scale = Math.min(canvas.width, canvas.height) * 1.03;
+    const scale = Math.min(canvas.width, canvas.height) * 1.15;
 
     for (let point = 0; point < pointCount; point += pointStride) {
       const i = point * 3;
