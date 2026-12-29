@@ -28,7 +28,7 @@ Claude Code-specific instructions. The canonical project rules, architecture, co
 - Do not create a zip unless explicitly asked.
 - Do not dump unrelated files.
 - Clearly identify files that are new, replaced or unchanged when delivering multiple files.
-- Do not restructure the site into many feature components. `page.tsx` should remain the single page composition; reusable primitives belong in `components/ui/`.
+- `page.tsx` remains the page composition; only interactive parts become client components, and reusable primitives belong in `components/ui/`.
 - Tailwind CSS is already configured. Do not explain installation unless the project is actually missing a dependency.
 - Use Next.js `<Link>` and `<Image>` according to `AGENTS.md`.
 
@@ -51,10 +51,9 @@ When changing portfolio copy, treat factual precision as a hard requirement.
 
 - Tailwind is **v4**: theme tokens are declared with `@theme inline` in `globals.css`, not in a `tailwind.config` file.
 - The `@/*` alias points to `src/*`.
-- Fonts are exposed as `--font-inter` and `--font-jetbrains`; do not rename `--font-jetbrains` to `--font-mono`.
-- The fixed canvas classes in `Scene3D.tsx` are critical. If the page is pushed down by a viewport, check the canvas positioning first.
-- The 3D wireframe object is an intentional signature interaction. Preserve its proportions, scroll behavior and low visual priority relative to text.
-- A missing-module error for `three` or `gsap` means dependencies may not be installed. Confirm `package.json` before adding anything.
+- Fonts are exposed as `--font-instrument` and `--font-martian`, mapped to `font-sans` and `font-mono`.
+- The ASCII shape and the terminal are the signature interaction. The page must stay complete without them.
+- `docs/redesign-plan.md` holds the redesign's layout, tokens and decisions.
 
 ## Code style quick reference
 
@@ -75,14 +74,13 @@ export default function Container({
 - Prefer early returns and small pure functions.
 - Avoid abbreviations except established ones (`cn`, `props`, API, UI, etc.).
 - Comments explain **why**, not what the code visibly does.
-- Preserve the existing `// NOTE:` comment for GSAP hooks.
 
 ## Common requests
 
 - **"Add a project / skill"** → edit `src/lib/data.ts` only, plus `public/icons/` if a new icon is required.
 - **"Update the design"** → adjust existing Tailwind classes or design tokens; preserve the minimal editorial system and motion discipline.
 - **"Update the copy"** → read the relevant data/page content and apply the content rules in `AGENTS.md`; do not invent facts.
-- **"Make it faster"** → inspect the three.js scene first (pixel ratio, particle count, animation loop, cleanup), then images/fonts. Measure before claiming an improvement.
+- **"Make it faster"** → inspect the ASCII renderer first (sample count, cell size, frame time), then images/fonts. Measure before claiming an improvement.
 - **"Add blog / case studies"** → propose route/data structure first (`/blog/[slug]`, `/work/[slug]`) and get approval before implementation.
 - **"Deploy"** → the project is designed for Vercel and currently has no required environment variables. Do not assume a custom domain has been configured unless verified.
 
@@ -90,7 +88,7 @@ export default function Container({
 
 - Do not create extra documentation files unless asked.
 - Do not add dependencies without approval.
-- Do not replace the existing UI system with a component library.
+- Do not hand-write a component that shadcn/ui or Magic UI already provides.
 - Do not leave commented-out code, `console.log`, TODOs or unused imports in delivered code.
 - Do not claim that code, performance or copy is correct unless the relevant check or source supports it.
 - Do not "improve" authentic portfolio copy by making it more corporate, boastful or generic.

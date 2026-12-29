@@ -16,7 +16,7 @@ Read this file fully before making changes. When a rule here conflicts with an a
 ## 1. Project overview
 
 Personal portfolio website for **Uneeb Bhatti**, a full-stack developer based in Lahore, Pakistan.
-The site is a single-page, minimal, professional and interactive portfolio with a GSAP-driven intro, scroll animations and a fixed three.js background scene.
+The site is a single page. Its hero pairs a live ASCII shape with a working terminal that drives the page; everything around them stays quiet, and the page works fully without the terminal.
 
 - **Primary goal:** help clients, recruiters and collaborators quickly understand what Uneeb builds, how he works and how to contact him.
 - **Current deployment:** Vercel (`https://uneebbhatti.vercel.app`). A custom domain may be connected separately; do not assume one unless it is already configured in the repository or explicitly provided by the owner.
@@ -27,15 +27,16 @@ The site is a single-page, minimal, professional and interactive portfolio with 
 
 | Area            | Choice                                                                          |
 | --------------- | ------------------------------------------------------------------------------- |
-| Framework       | Next.js 15, App Router, React 19                                                |
+| Framework       | Next.js 16, App Router, React 19                                                |
 | Language        | TypeScript, `strict` mode                                                       |
 | Styling         | Tailwind CSS v4 (CSS-first config in `src/app/globals.css`)                     |
-| Animation       | GSAP 3.12 + `ScrollTrigger`                                                     |
-| 3D              | three.js (`three` + `@types/three`)                                             |
-| Fonts           | `next/font/google`: Inter (`--font-inter`), JetBrains Mono (`--font-jetbrains`) |
+| Components      | shadcn/ui and Magic UI, installed with `npx shadcn@latest add`                  |
+| Animation       | CSS, `motion` inside Magic UI components, 2D canvas for the ASCII shape         |
+| 3D              | three.js, for the Bloop avatar only; loaded when someone interacts with it      |
+| Fonts           | `next/font/google`: Instrument Sans (`--font-instrument`), Martian Mono (`--font-martian`) |
 | Package manager | npm                                                                             |
 
-There is no backend, database, auth or environment variable in this project. Do not add any without being asked.
+The only backend is `/api/chat` (Bloop, Google ADK with Gemini). Do not add a database, auth or environment variables without being asked.
 
 ## 3. Commands
 
@@ -45,7 +46,8 @@ npm run dev          # dev server on http://localhost:3000
 npm run build        # production build (must pass before finishing a task)
 npm run start        # serve the production build
 npx tsc --noEmit     # type-check only (run after every code change)
-npm run lint         # only if ESLint is configured in this repo
+npm run lint         # ESLint
+npm test             # terminal command tests
 ```
 
 ## 4. Project structure
@@ -53,20 +55,23 @@ npm run lint         # only if ESLint is configured in this repo
 ```text
 src/
 ├── app/
-│   ├── globals.css        # Tailwind import, theme tokens, @theme mapping. Nothing else.
-│   ├── layout.tsx         # fonts, metadata, viewport, <html>/<body> classes
-│   └── page.tsx           # ONLY the Home function (all page content lives here)
+│   ├── globals.css          # Tailwind import, design tokens, @theme mapping, base rules
+│   ├── layout.tsx           # fonts, metadata, viewport, structured data
+│   ├── page.tsx             # page composition
+│   └── api/chat/route.ts    # Bloop's endpoint
 ├── components/
-│   ├── Scene3D.tsx        # "use client": fixed three.js canvas
-│   ├── Motion.tsx         # "use client": GSAP intro, scroll reveals, magnetic buttons
-│   └── ui/                # reusable primitives only (see section 6)
-│       ├── Badge.tsx  Button.tsx  Chip.tsx  Container.tsx
-│       ├── Section.tsx  SectionHeading.tsx  Tag.tsx  TwoColumn.tsx
+│   ├── Console.tsx          # shared terminal session (lines, shape, ask)
+│   ├── HeroTerminal.tsx     # terminal prompt and output
+│   ├── AsciiShape.tsx       # canvas wrapper and pause button
+│   ├── SiteHeader.tsx       # navigation, mobile menu, palette shortcut
+│   ├── CommandPalette.tsx   # Ctrl/Cmd+K
+│   ├── Assistant.tsx  Bloop.tsx  BloopText.tsx
+│   └── ui/                  # shadcn/ui and Magic UI components, plus Container
 └── lib/
-    ├── cn.ts              # class-name joiner
-    └── data.ts            # projects, experience, skills, links, contact
-public/
-└── icons/                 # skill SVGs
+    ├── commands.ts          # the command registry, read by terminal and palette
+    ├── ascii-renderer.ts  shapes.ts
+    ├── ask-bloop.ts         # chat request shared by terminal and chat panel
+    └── data.ts              # all content
 ```
 
 The `@/*` path alias maps to `./src/*`.
@@ -83,8 +88,7 @@ The `@/*` path alias maps to `./src/*`.
 
 ### 5.2 Page and component structure
 
-- **`src/app/page.tsx` contains only the `Home` function**, with nav, hero, work, about, experience/education, skills, contact and footer written inline.
-- **Do not turn every section into a component.** Do not create `Hero.tsx`, `Navbar.tsx`, `Footer.tsx`, `ProjectCard.tsx` and similar files unless the owner explicitly asks for a structural refactor.
+- `src/app/page.tsx` is the page composition. Only interactive parts live in their own client components.
 - Extract only genuinely reusable UI primitives into `src/components/ui/`.
 - A primitive should be reused in 2+ places or clearly represent a reusable styled element.
 - Structured content data belongs in `src/lib/data.ts` with exported TypeScript interfaces.
@@ -94,57 +98,37 @@ The `@/*` path alias maps to `./src/*`.
 
 - Everything is a **Server Component by default**.
 - Add `"use client"` only when browser APIs, state or effects are required.
-- Currently only `Scene3D.tsx` and `Motion.tsx` should be client components. Do not add `"use client"` to `page.tsx` or UI primitives without a real need.
-- Client components must clean up after themselves: cancel `requestAnimationFrame`, remove listeners, kill GSAP tweens/ScrollTriggers and dispose of three.js geometries, materials and renderer resources.
+- `page.tsx` stays a Server Component. Hero text is server-rendered and never waits for the canvas.
+- Client components must clean up after themselves: cancel `requestAnimationFrame`, remove listeners, disconnect observers, abort requests and dispose of three.js resources.
 
 ### 5.4 Styling
 
 - **Tailwind utility classes only.** Do not add CSS modules, component stylesheets or inline style objects for values Tailwind can express.
 - `globals.css` should remain focused on imports, design tokens, `@theme inline` mapping and global accessibility/reduced-motion rules.
-- Use semantic color utilities backed by CSS variables: `bg-bg`, `text-fg`, `text-mut`, `border-line`, `bg-chip`, `text-acc`.
+- Use semantic color utilities backed by CSS variables: `bg-background`, `bg-card`, `bg-secondary`, `text-foreground`, `text-muted-foreground`, `border-input`, `text-brand-soft`.
 - Do not hardcode component colors unless the existing design intentionally requires a documented exception.
 - Compose classes with `cn()` from `@/lib/cn`.
 - Avoid `!important`; add or extend a component variant instead.
-- Dark mode follows `prefers-color-scheme` through design tokens.
+- Dark only. No light theme or toggle, and no pure or near black, including overlays and shadows.
+- Blue means interactive or live. Do not decorate headings with it. Use `text-brand-soft` for small blue text on cards, and `text-primary-foreground`, not white, on blue.
 - Mobile-first, responsive down to 375px, and never introduce page-level horizontal scrolling.
 - Respect safe-area insets on notched devices.
 
-### 5.5 GSAP hooks (critical)
+### 5.5 Terminal
 
-`Motion.tsx` selects elements by class name and id. These hooks have no CSS meaning on their own but must not be removed or renamed accidentally:
+- Every command is one entry in `src/lib/commands.ts`; the terminal and the palette both read it. Extend `commands.test.ts` with it.
+- Render all input as plain text, never as HTML.
+- Tab completes only when it changes the text. Otherwise it moves focus.
 
-| Hook                                                 | Purpose                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `#h1` and `.w` (word wrappers, with an inner `span`) | masked word reveal on the hero title                                 |
-| `.hero`                                              | marks the hero section (excluded from scroll-reveal batch)           |
-| `.rv`                                                | element fades/slides in (intro for hero, scroll-triggered elsewhere) |
-| `.mag`                                               | magnetic hover effect (used by `Button`)                             |
+### 5.6 The ASCII shape
 
-If a hook changes, update `Motion.tsx` in the same change.
-
-### 5.6 The 3D scene
-
-- `Scene3D` renders a fixed full-screen canvas. Keep `pointer-events-none fixed inset-0 z-0 size-full` (or the exact equivalent already in the file).
-- The scene reads the accent color from `--acc` and reacts to scroll and pointer movement.
-- The wireframe object is a signature visual, but it remains secondary to portfolio content.
-- Preserve the object's aspect ratio. Do not create distortion by independently stretching X/Y scale unless explicitly requested.
-- The scene may move and rotate with scroll, but it should not reduce text legibility or cover important content aggressively.
-- Keep particle density and opacity restrained, especially on narrow screens.
-- Stacking order remains: canvas behind content, navbar above content.
-- Reduced-motion users must receive a usable static page.
+- 2D canvas, no three.js, `aria-hidden`, capped at 30 fps, paused off screen and in hidden tabs.
+- Dragging must not block vertical touch scrolling.
+- At most one continuously moving element per viewport. Every looping animation has a visible pause button and is still under reduced motion.
 
 ## 6. Reusable UI primitives (`src/components/ui/`)
 
-| Component        | Purpose                                                                |
-| ---------------- | ---------------------------------------------------------------------- |
-| `Container`      | centered page wrapper                                                  |
-| `Section`        | vertical spacing presets                                               |
-| `TwoColumn`      | title column + content column, stacks on mobile                        |
-| `SectionHeading` | section heading, including reveal hook where appropriate               |
-| `Button`         | pill link built on `<Link>`, primary/secondary variants, magnetic hook |
-| `Tag`            | compact mono project technology tag                                    |
-| `Chip`           | larger skill pill with optional icon                                   |
-| `Badge`          | bordered status pill, optionally with a status dot                     |
+Install shadcn/ui and Magic UI components with the CLI, then restyle them with the design tokens: no demo colours, copy or data. `Container` is the one custom layout primitive.
 
 When creating or changing a primitive:
 
@@ -159,13 +143,13 @@ Aesthetic: **minimal, professional, editorial and technical**. One accent color,
 
 Motion rules:
 
-- Use the shared easing `ease-emil` (`cubic-bezier(.23,1,.32,1)`) for UI transitions. GSAP uses `expo.out` / `power3.out` unless the current implementation establishes a better local choice.
+- Use the shared easing `ease-emil` (`cubic-bezier(.23,1,.32,1)`) for UI transitions. 
 - UI transitions stay under 300ms; entrance animations may be longer.
 - Never use `transition: all`; name the animated properties.
 - Prefer transform and opacity for animation.
 - Pressable elements should provide subtle active feedback.
 - Hover must never be required to access information or functionality.
-- Respect `prefers-reduced-motion` in CSS, GSAP and three.js behavior.
+- Respect `prefers-reduced-motion` in CSS, canvas and three.js behavior.
 - Never start an element from `scale(0)`; use subtle scale offsets if scale is needed.
 - Do not add motion simply because the site is interactive. Every effect should reinforce hierarchy, continuity or feedback.
 
@@ -195,7 +179,7 @@ Apply the relevant skill rather than relying on generic AI design instincts:
 Project-specific rules in this file still take precedence. In particular:
 
 - preserve the existing minimal, editorial visual language rather than redesigning the site into a generic SaaS interface;
-- preserve the three.js wireframe object as a signature interaction unless the owner explicitly asks to replace it;
+- preserve the ASCII shape and terminal as the signature interaction unless the owner explicitly asks to replace them;
 - keep motion restrained, performant and compatible with `prefers-reduced-motion`;
 - do not copy a visual treatment merely because it appears in a skill example; apply the underlying interaction/design principle to this portfolio;
 - if a skill recommendation conflicts with accessibility, performance, the existing architecture or an explicit owner request, follow the project constraint and explain the trade-off.
@@ -299,9 +283,9 @@ Keep project descriptions to **one compact sentence or at most two short sentenc
 
 **Add a section:** add a `<Section id="...">` block inline in `page.tsx`, use existing layout primitives and add the navigation link only if it helps users reach important content.
 
-**Change the accent color or theme:** edit the design tokens in `globals.css`. `Scene3D` should continue reading `--acc`.
+**Change the accent color or theme:** edit the design tokens in `globals.css`. The ASCII shape reads its colours from them.
 
-**Change the 3D scene:** edit `components/Scene3D.tsx` only unless the request explicitly involves motion coordination. Preserve cleanup, accessibility and canvas positioning.
+**Change the ASCII shape:** curves are in `lib/shapes.ts`, drawing and dragging in `lib/ascii-renderer.ts`.
 
 **Change copy:** read both `src/lib/data.ts` and the relevant `page.tsx` section first. Preserve verified facts and the owner's voice. Do not introduce stronger claims simply to make the writing sound more impressive.
 
@@ -312,9 +296,9 @@ Before saying a code task is finished, verify all applicable items:
 1. `npx tsc --noEmit` passes with no errors.
 2. `npm run build` passes with no warnings introduced by the change.
 3. No raw `<a>` or `<img>` tags were introduced.
-4. The page works in both light and dark mode.
-5. Layout holds at 375px, 768px and 1280px with no horizontal scroll.
-6. Hero reveal, scroll reveals and the 3D scene still behave correctly.
+4. `npm test` passes when terminal commands changed.
+5. Layout holds at 360px, 768px, 1280px and 1536px with no horizontal scroll.
+6. The terminal, palette and ASCII shape still behave correctly.
 7. No console errors or hydration warnings were introduced.
 8. `prefers-reduced-motion: reduce` still produces a usable static page.
 9. Keyboard focus is visible and interactive elements are reachable with Tab.
@@ -335,17 +319,16 @@ For copy-only changes, TypeScript/build checks are required only when source fil
 ### Ask first
 
 - Adding or upgrading dependencies.
-- Restructuring folders, renaming animation hooks or changing design tokens.
+- Restructuring folders or changing design tokens.
 - Adding routes, a blog, CMS, analytics, contact form or backend.
 - Adding metrics, client claims, results or technologies that are not already verified.
-- Making major visual changes to the 3D scene or removing the signature scroll interaction.
+- Making major visual changes to the ASCII shape or the terminal.
 
 ### Never
 
 - Commit secrets, tokens or `.env` files.
 - Use `localStorage` for critical data.
 - Fetch third-party scripts at runtime without approval.
-- Delete GSAP hook classes or the canvas positioning classes accidentally.
 - Add heavy images, videos or 3D models without approval.
 - Rewrite authentic copy into generic corporate language.
 - Claim something works unless it was actually verified.
