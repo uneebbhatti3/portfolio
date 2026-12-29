@@ -8,23 +8,28 @@ export interface Project {
   slug: string;
   title: string;
   year: string;
-  href: string;
+  /** Left out when the site is gone. */
+  href?: string;
   desc: string;
   tags: string[];
-  image?: string;
-  /** Transparent cut-out image: shown whole instead of cropped to the frame. */
-  cutout?: boolean;
+  image: string;
+  /**
+   * How the image fills its frame. A cutout is shown whole; a screenshot is
+   * cropped from its top left corner; anything else is cropped to its centre.
+   */
+  fit?: 'cutout' | 'screenshot';
 }
 
 export interface ExperienceEntry {
   role: string;
   org: string;
   when: string;
-  logo?: string;
+  logo: string;
 }
 
 export interface Skill {
   label: string;
+  /** Path in public/. */
   icon: string;
   mono?: boolean;
 }
@@ -38,7 +43,7 @@ export interface Education {
   degree: string;
   institution: string;
   year: string;
-  logo?: string;
+  logo: string;
 }
 
 export interface Talk {
@@ -110,7 +115,8 @@ export const projects: Project[] = [
     title: 'The Buff',
     year: '2026 - Present',
     href: 'https://thebuffdetailing.vercel.app/',
-    image: '/work/the-buff.webp',
+    image: '/work/the-buff-home.webp',
+    fit: 'screenshot',
     desc: 'Booking and operations system for a detailing studio in Lahore, with duration-based scheduling, owner-managed services, live slot availability and a Google ADK assistant backed by application data.',
     tags: ['Next.js', 'TypeScript', 'Prisma', 'shadcn/ui', 'Google ADK'],
   },
@@ -128,7 +134,8 @@ export const projects: Project[] = [
     title: 'Sysvelop',
     year: '2024',
     href: 'https://www.sysvelop.com/',
-    image: '/work/sysvelop.webp',
+    image: '/work/sysvelop-home.webp',
+    fit: 'screenshot',
     desc: 'Website for a software house company, designed and built with a HubSpot lead-capture flow.',
     tags: ['Next.js', 'shadcn/ui', 'HubSpot'],
   },
@@ -136,9 +143,9 @@ export const projects: Project[] = [
     slug: 'token-talent-hr',
     title: 'Token Talent HR',
     year: '2024',
-    href: 'https://tokentalent.co/',
+    // No link: by December 2026 the domain had become a gambling site.
     image: '/work/token-talent.webp',
-    cutout: true,
+    fit: 'cutout',
     desc: 'Worked on the backend of a mobile-first HR platform during my internship, building REST APIs and JWT authentication around attendance and leave workflows.',
     tags: ['Node.js', 'Express', 'MongoDB', 'JWT'],
   },
@@ -158,7 +165,12 @@ export const talks: Talk[] = [
 ];
 
 export const experience: ExperienceEntry[] = [
-  { role: 'Web Development Lead', org: 'ACM-UMT', when: 'Nov 2025 - Present' },
+  {
+    role: 'Web Development Lead',
+    org: 'ACM-UMT',
+    when: 'Nov 2025 - Present',
+    logo: '/acm.jpg',
+  },
   // { role: "Founder", org: "Codemaven Solutions", when: "Jul 2024 – May 2026" },
   {
     role: 'Backend Developer Intern',
@@ -172,6 +184,13 @@ export const experience: ExperienceEntry[] = [
     when: 'Jul - Oct 2023',
     logo: '/concypt.jpg',
   },
+];
+
+/** Placeholders. Put real photos in public/community/ and update these paths. */
+export const communityPhotos = [
+  { src: '/community/umt-acm.webp', alt: 'UMT ACM' },
+  { src: '/community/techverse.webp', alt: 'TechVerse hackathon' },
+  { src: '/community/softcom.webp', alt: "Softcom '25" },
 ];
 
 export const education: Education[] = [
@@ -193,45 +212,45 @@ export const skillGroups: SkillGroup[] = [
   {
     name: 'Frontend',
     items: [
-      { label: 'React', icon: 'react' },
-      { label: 'Next.js', icon: 'nextjs', mono: true },
-      { label: 'TypeScript', icon: 'typescript' },
-      { label: 'JavaScript', icon: 'javascript' },
-      { label: 'HTML', icon: 'html' },
-      { label: 'CSS', icon: 'css' },
-      { label: 'Tailwind CSS', icon: 'tailwindcss' },
-      { label: 'shadcn/ui', icon: 'shadcn', mono: true },
+      { label: 'React', icon: '/icons/react.svg' },
+      { label: 'Next.js', icon: '/icons/nextjs.svg', mono: true },
+      { label: 'TypeScript', icon: '/icons/typescript.svg' },
+      { label: 'JavaScript', icon: '/icons/javascript.svg' },
+      { label: 'HTML', icon: '/icons/html.svg' },
+      { label: 'CSS', icon: '/icons/css.svg' },
+      { label: 'Tailwind CSS', icon: '/icons/tailwindcss.svg' },
+      { label: 'shadcn/ui', icon: '/icons/shadcn.svg', mono: true },
     ],
   },
   {
     name: 'Backend & Data',
     items: [
-      { label: 'Node.js', icon: 'nodejs' },
-      { label: 'Express', icon: 'expressjs', mono: true },
-      { label: 'PostgreSQL', icon: 'postgresql' },
-      { label: 'Prisma', icon: 'prisma', mono: true },
-      { label: 'MongoDB', icon: 'mongodb' },
-      { label: 'NestJS', icon: 'nestjs' },
+      { label: 'Node.js', icon: '/icons/nodejs.svg' },
+      { label: 'Express', icon: '/icons/expressjs.svg', mono: true },
+      { label: 'PostgreSQL', icon: '/icons/postgresql.svg' },
+      { label: 'Prisma', icon: '/icons/prisma.png', mono: true },
+      { label: 'MongoDB', icon: '/icons/mongodb.svg' },
+      { label: 'NestJS', icon: '/icons/nestjs.svg' },
     ],
   },
   {
     name: 'AI',
     items: [
-      { label: 'Vercel AI SDK', icon: 'vercel', mono: true },
-      { label: 'Google ADK', icon: 'google' },
-      { label: 'Generative AI', icon: 'sparkle' },
+      { label: 'Vercel AI SDK', icon: '/icons/vercel.svg', mono: true },
+      { label: 'Google ADK', icon: '/icons/google.svg' },
+      { label: 'Generative AI', icon: '/icons/sparkle.svg' },
     ],
   },
   {
     name: 'Tools & Design',
     items: [
-      { label: 'Git', icon: 'git' },
-      { label: 'Docker', icon: 'docker' },
-      { label: 'GitHub', icon: 'github', mono: true },
-      { label: 'Postman', icon: 'postman' },
-      { label: 'Figma', icon: 'figma' },
-      { label: 'Illustrator', icon: 'ai' },
-      { label: 'Photoshop', icon: 'ps' },
+      { label: 'Git', icon: '/icons/git.svg' },
+      { label: 'Docker', icon: '/icons/docker.svg' },
+      { label: 'GitHub', icon: '/icons/github.svg', mono: true },
+      { label: 'Postman', icon: '/icons/postman.svg' },
+      { label: 'Figma', icon: '/icons/figma.svg' },
+      { label: 'Illustrator', icon: '/icons/ai.svg' },
+      { label: 'Photoshop', icon: '/icons/ps.svg' },
     ],
   },
 ];

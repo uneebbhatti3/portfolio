@@ -9,11 +9,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import BloopText from '@/components/BloopText';
-import {
-  introLines,
-  useConsole,
-  type ConsoleLine,
-} from '@/components/Console';
+import { introLines, useConsole, type ConsoleLine } from '@/components/Console';
 import { Button } from '@/components/ui/button';
 import {
   AnimatedSpan,
@@ -26,7 +22,7 @@ import { shapeNames } from '@/lib/shapes';
 import { useReducedMotion } from '@/lib/use-media-query';
 
 const Prompt = () => (
-  <span aria-hidden="true" className="mr-2 text-primary select-none">
+  <span aria-hidden="true" className="mr-2 text-muted-foreground select-none">
     &gt;
   </span>
 );
@@ -47,7 +43,7 @@ function Line({ line }: { line: ConsoleLine }) {
         <Link
           href={line.href}
           prefetch={false}
-          className="text-brand-soft underline underline-offset-4"
+          className="text-foreground underline underline-offset-4"
           {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
         >
           {line.text}
@@ -110,10 +106,7 @@ export default function HeroTerminal() {
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       const step = event.key === 'ArrowUp' ? -1 : 1;
-      const index = Math.max(
-        0,
-        Math.min(history.length, historyIndex + step),
-      );
+      const index = Math.max(0, Math.min(history.length, historyIndex + step));
       setHistoryIndex(index);
       setValue(history[index] ?? '');
     }
@@ -147,7 +140,10 @@ export default function HeroTerminal() {
         }}
         footer={
           <div className="border-t">
-            <form onSubmit={onSubmit} className="flex items-center px-4 -outline-offset-2 outline-ring has-focus-visible:outline-2">
+            <form
+              onSubmit={onSubmit}
+              className="flex items-center px-4 -outline-offset-2 outline-ring has-focus-visible:outline-2"
+            >
               <label htmlFor="terminal-input" className="sr-only">
                 Terminal command. Type help to list commands.
               </label>
@@ -164,7 +160,7 @@ export default function HeroTerminal() {
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                className="h-11 min-w-0 flex-1 bg-transparent text-base caret-primary outline-none placeholder:text-muted-foreground md:text-[13px]"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base caret-foreground outline-none placeholder:text-muted-foreground md:text-[13px]"
               />
             </form>
             <ul

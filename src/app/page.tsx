@@ -1,13 +1,26 @@
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import { Mail, MessageCircle } from 'lucide-react';
 import AsciiShape from '@/components/AsciiShape';
 import Assistant from '@/components/Assistant';
+import BloopCard from '@/components/BloopCard';
 import ConsoleProvider from '@/components/Console';
+import ContactGlobe, { LahoreTime } from '@/components/ContactGlobe';
 import HeroTerminal from '@/components/HeroTerminal';
+import MotionToggle from '@/components/MotionToggle';
 import SiteHeader from '@/components/SiteHeader';
+import ToolCloud from '@/components/ToolCloud';
+import WorkshopDiagram from '@/components/WorkshopDiagram';
+import { AnimatedList } from '@/components/ui/animated-list';
+import { BentoCard, BentoGrid } from '@/components/ui/bento-grid';
 import { Button } from '@/components/ui/button';
+import Card from '@/components/ui/card';
+import Chip from '@/components/ui/chip';
 import Container from '@/components/ui/container';
+import { cn } from '@/lib/cn';
 import {
+  communityPhotos,
   contact,
   education,
   experience,
@@ -20,11 +33,11 @@ import {
 
 function Section({
   id,
-  title,
+  className,
   children,
 }: {
   id: string;
-  title: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -32,22 +45,69 @@ function Section({
       id={id}
       tabIndex={-1}
       aria-labelledby={`${id}-title`}
-      className="border-t py-16 lg:py-24"
+      className={cn('py-16 lg:py-24', className)}
     >
-      <Container className="grid gap-8 lg:grid-cols-[1fr_2fr]">
-        <h2
-          id={`${id}-title`}
-          className="font-mono text-[clamp(1.625rem,3vw,2.25rem)] leading-tight font-semibold tracking-[-.04em]"
-        >
-          {title}
-        </h2>
-        <div className="max-w-[65ch] space-y-8">{children}</div>
-      </Container>
+      <Container>{children}</Container>
     </section>
   );
 }
 
-const linkClass = 'text-brand-soft underline underline-offset-4';
+const headingClass =
+  'text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.02] font-semibold tracking-[-.045em]';
+
+// Alternating wide and narrow cards; two per row on large screens.
+const projectSpans = [
+  'lg:col-span-7',
+  'lg:col-span-5',
+  'lg:col-span-5',
+  'lg:col-span-7',
+  'lg:col-span-7',
+  'lg:col-span-5',
+];
+
+const milestones = [
+  ...experience.map(({ role, org, when, logo }) => ({
+    title: role,
+    place: org,
+    when,
+    logo,
+  })),
+  ...education.map(({ degree, institution, year, logo }) => ({
+    title: degree,
+    place: institution,
+    when: year,
+    logo,
+  })),
+];
+
+const contactLinks = [
+  {
+    label: 'Email',
+    detail: contact.email,
+    href: `mailto:${contact.email}`,
+    icon: <Mail aria-hidden="true" className="size-5 shrink-0" />,
+  },
+  {
+    label: 'WhatsApp',
+    detail: 'Send me a message',
+    href: contact.whatsapp,
+    icon: <MessageCircle aria-hidden="true" className="size-5 shrink-0" />,
+  },
+  ...socialLinks.map(({ label, href }) => ({
+    label,
+    detail: href.replace(/\/$/, '').split('/').at(-1) ?? '',
+    href,
+    icon: (
+      <Image
+        src={`/icons/${label.toLowerCase()}.svg`}
+        alt=""
+        width={20}
+        height={20}
+        className="size-5 shrink-0 invert"
+      />
+    ),
+  })),
+];
 
 export default function Home() {
   return (
@@ -55,23 +115,23 @@ export default function Home() {
       <SiteHeader />
 
       <main id="top" tabIndex={-1}>
-        <section aria-labelledby="name" className="overflow-x-clip">
-          <Container className="relative flex flex-col pt-8 pb-16 lg:min-h-[736px] lg:pt-12">
-            <div className="relative z-10 lg:w-[min(47%,560px)]">
+        <section aria-labelledby="name">
+          <Container className="grid gap-x-12 pt-10 pb-12 lg:min-h-[min(calc(100svh-4rem),820px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:content-center lg:py-12">
+            <div>
               <h1
                 id="name"
-                className="font-mono text-[clamp(2.56rem,11.4vw,3.875rem)] leading-[1.02] font-bold tracking-[-.055em] font-stretch-[112.5%] lg:text-[clamp(2.75rem,4.7vw,3.875rem)]"
+                className="text-[clamp(3.25rem,15vw,5.25rem)] leading-[.95] font-semibold tracking-[-.055em] lg:text-[clamp(4rem,6.6vw,5.75rem)]"
               >
                 Uneeb Bhatti
               </h1>
-              <p className="mt-4 text-lg lg:text-[19px]">
+              <p className="mt-5 text-xl font-medium tracking-[-.01em]">
                 Full-stack developer in Lahore
               </p>
-              <p className="mt-1.5 max-w-[33em] text-muted-foreground">
+              <p className="mt-2 max-w-[33em] text-muted-foreground">
                 I build web products end to end with Next.js, TypeScript and
                 Node.js, from the database to the screen.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Button size="lg" asChild>
                   <Link href="#work">View work</Link>
                 </Button>
@@ -88,142 +148,321 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Runs past the right edge of the window on wide screens. */}
-            <AsciiShape className="mt-4 h-[230px] md:h-[380px] lg:absolute lg:top-0 lg:right-[calc(50%-min(62.5vw,37.5vw+320px))] lg:mt-0 lg:aspect-[860/760] lg:h-auto lg:w-[min(67vw,860px)]" />
+            <AsciiShape className="my-4 h-[210px] md:h-[320px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-0 lg:aspect-square lg:h-auto lg:self-center" />
 
-            <div className="relative z-10 mt-2 lg:mt-6 lg:w-[min(47%,560px)]">
+            <div className="min-w-0 lg:mt-8">
               <HeroTerminal />
             </div>
           </Container>
         </section>
 
-        <Section id="work" title="Work">
-          {projects.map((project) => (
-            <article
-              key={project.slug}
-              id={`project-${project.slug}`}
-              tabIndex={-1}
-            >
-              <h3 className="text-xl font-semibold">
-                <Link
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-4"
-                >
-                  {project.title}
-                </Link>
-              </h3>
-              <p className="text-sm text-muted-foreground">{project.year}</p>
-              <p className="mt-2 text-muted-foreground">{project.desc}</p>
-            </article>
-          ))}
-        </Section>
-
-        <Section id="experience" title="Experience and education">
-          <ul className="space-y-4">
-            {experience.map(({ role, org, when }) => (
-              <li key={`${role}-${org}`}>
-                {role}, {org}
-                <span className="block text-sm text-muted-foreground">
-                  {when}
-                </span>
-              </li>
+        <Section id="work">
+          <h2 id="work-title" className={cn(headingClass, 'mb-10')}>
+            Work
+          </h2>
+          <BentoGrid className="grid-cols-1 lg:grid-cols-12">
+            {projects.map((project, index) => (
+              <BentoCard
+                key={project.slug}
+                id={`project-${project.slug}`}
+                tabIndex={-1}
+                name={project.title}
+                meta={project.year}
+                description={project.desc}
+                href={project.href}
+                cta="Visit site"
+                className={projectSpans[index]}
+                background={
+                  <div className="relative h-56 overflow-hidden rounded-2xl bg-secondary sm:h-80">
+                    <Image
+                      src={project.image}
+                      alt={`Preview of ${project.title}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 680px"
+                      className={cn(
+                        'transition-[scale] duration-300 ease-emil',
+                        project.href && 'group-hover:scale-[1.02]',
+                        project.fit === 'cutout'
+                          ? 'object-contain pt-5'
+                          : 'object-cover',
+                        project.fit === 'screenshot' && 'object-left-top',
+                      )}
+                    />
+                  </div>
+                }
+              >
+                <p className="text-sm text-muted-foreground">
+                  {project.tags.join(', ')}
+                </p>
+              </BentoCard>
             ))}
-          </ul>
-          <ul className="space-y-4">
-            {education.map(({ degree, institution, year }) => (
-              <li key={degree}>
-                {degree}, {institution}
-                <span className="block text-sm text-muted-foreground">
-                  {year}
-                </span>
-              </li>
-            ))}
-          </ul>
+          </BentoGrid>
         </Section>
 
-        <Section id="talks" title="Workshop">
-          {talks.map((talk) => (
-            <article key={talk.title}>
-              <h3 className="text-xl font-semibold">{talk.title}</h3>
-              <p className="text-sm text-muted-foreground">
-                {talk.format}, {talk.when}
-              </p>
-              <p className="mt-2 text-muted-foreground">{talk.desc}</p>
-              {talk.href && (
-                <Link
-                  href={talk.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`mt-2 inline-block ${linkClass}`}
-                >
-                  View the workshop code
-                </Link>
-              )}
-            </article>
-          ))}
-        </Section>
-
-        <Section id="skills" title="Toolkit">
-          {skillGroups.map(({ name, items }) => (
-            <div key={name}>
-              <h3 className="text-xl font-semibold">{name}</h3>
-              <p className="mt-1 text-muted-foreground">
-                {items.map(({ label }) => label).join(', ')}
+        <Section id="experience">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
+            <div>
+              <h2 id="experience-title" className={headingClass}>
+                Experience &amp; education
+              </h2>
+              <p className="mt-5 max-w-sm text-muted-foreground">
+                Two internships, a student community and a degree in progress.
               </p>
             </div>
+            <AnimatedList
+              delay={350}
+              className="min-h-[540px] sm:min-h-[492px]"
+            >
+              {[...milestones].reverse().map(({ title, place, when, logo }) => (
+                <div
+                  key={`${title}-${place}`}
+                  className="flex min-h-24 items-center gap-4 rounded-2xl border bg-card px-4 py-3 sm:min-h-[88px] sm:px-5"
+                >
+                  <Image
+                    src={logo}
+                    alt=""
+                    width={48}
+                    height={48}
+                    className="size-12 shrink-0 rounded-xl bg-white object-contain p-1"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="leading-snug font-medium">{title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {place}
+                      <span className="sm:hidden">, {when}</span>
+                    </p>
+                  </div>
+                  <p className="hidden shrink-0 text-sm text-muted-foreground sm:block">
+                    {when}
+                  </p>
+                </div>
+              ))}
+            </AnimatedList>
+          </div>
+        </Section>
+
+        <Section id="talks">
+          <h2 id="talks-title" className={cn(headingClass, 'mb-10')}>
+            Workshop
+          </h2>
+          {talks.map((talk) => (
+            <Card key={talk.title} className="p-0 sm:p-0">
+              <WorkshopDiagram />
+              <div className="grid gap-6 border-t p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-12">
+                <div>
+                  <h3 className="text-2xl leading-tight font-semibold tracking-[-.03em] text-balance">
+                    {talk.title}
+                  </h3>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {talk.format}, {talk.when}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[15px] leading-relaxed text-muted-foreground">
+                    {talk.desc}
+                  </p>
+                  {talk.href && (
+                    <Button className="mt-5" asChild>
+                      <Link
+                        href={talk.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View the workshop code
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Card>
           ))}
         </Section>
 
-        <Section id="about" title="About">
-          <p>
-            Once an idea gets stuck in my head, I usually end up building it.
-            Some stay weekend experiments; a few turn into real products.
-          </p>
-          <p className="text-muted-foreground">
-            I&apos;m studying for a Bachelor of Science in Information
-            Technology at UMT. I enjoy the entire process: shaping the
-            experience, building the backend, and learning what it takes to
-            make software work beyond the happy path.
-          </p>
-          <p className="text-muted-foreground">
-            As Web Development Lead at UMT ACM, I run workshops for students who
-            want to move beyond tutorials. I&apos;ve also helped organize
-            TechVerse, a 12-hour hackathon, and competed at Softcom &apos;25.
-          </p>
+        <Section id="skills">
+          <div className="mb-10 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+            <div>
+              <p className="mb-3 font-mono text-xs tracking-[.14em] text-muted-foreground uppercase">
+                The toolkit
+              </p>
+              <h2 id="skills-title" className={headingClass}>
+                The right
+                <br />
+                <span className="text-muted-foreground">tool matters.</span>
+              </h2>
+              <p className="mt-5 max-w-sm text-[15px] leading-7 text-muted-foreground">
+                From interface details to data models and AI integrations. These
+                are tools I use or am actively learning, not a list of
+                everything I&apos;ve heard of.
+              </p>
+            </div>
+            <ToolCloud className="mx-auto size-72 sm:size-96" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {skillGroups.map((group, index) => (
+              <Card key={group.name}>
+                <div className="mb-6 flex items-baseline justify-between gap-4">
+                  <h3 className="text-2xl font-semibold tracking-[-.04em]">
+                    {group.name}
+                  </h3>
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-xs text-muted-foreground"
+                  >
+                    0{index + 1}
+                  </span>
+                </div>
+                <ul className="flex flex-wrap gap-2">
+                  {group.items.map((skill) => (
+                    <li key={skill.label}>
+                      <Chip icon={skill.icon} mono={skill.mono}>
+                        {skill.label}
+                      </Chip>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
+          </div>
         </Section>
 
-        <Section id="contact" title="Contact">
-          <p>
-            Want to talk about a project, a developer role, or engineering work?
-            Email or WhatsApp works best.
-          </p>
-          <ul className="space-y-2">
-            {[
-              { label: contact.email, href: `mailto:${contact.email}` },
-              { label: 'WhatsApp', href: contact.whatsapp },
-              ...socialLinks,
-            ].map(({ label, href }) => (
-              <li key={label}>
-                <Link
-                  href={href}
-                  className={linkClass}
-                  {...(!href.startsWith('mailto:') && {
-                    target: '_blank',
-                    rel: 'noopener noreferrer',
-                  })}
+        <Section id="about">
+          <h2 id="about-title" className={cn(headingClass, 'mb-10')}>
+            About
+          </h2>
+          <BentoGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <Card className="min-h-105 p-0 sm:p-0 md:row-span-2">
+              <Image
+                src="/me.jpeg"
+                alt="Portrait of Uneeb Bhatti"
+                fill
+                sizes="(max-width: 768px) 100vw, 380px"
+                className="object-cover"
+              />
+            </Card>
+
+            <Card className="flex flex-col justify-center gap-5 lg:col-span-2">
+              <p className="text-xl leading-snug font-medium tracking-[-.02em] text-balance sm:text-2xl">
+                Once an idea gets stuck in my head, I usually end up building
+                it. Some stay weekend experiments; a few turn into real
+                products.
+              </p>
+              <p className="max-w-[60ch] text-[15px] leading-7 text-muted-foreground sm:text-base">
+                I&apos;m studying for a Bachelor of Science in Information
+                Technology at UMT. I enjoy the entire process: shaping the
+                experience, building the backend, and learning what it takes to
+                make software work beyond the happy path.
+              </p>
+            </Card>
+
+            <BloopCard />
+
+            <Card className="flex flex-col gap-6 md:max-lg:col-span-2">
+              <ul className="grid flex-1 grid-cols-2 gap-2 md:max-lg:grid-cols-3">
+                {communityPhotos.map(({ src, alt }, index) => (
+                  <li
+                    key={src}
+                    className={cn(
+                      'relative min-h-28 overflow-hidden rounded-2xl',
+                      index === 0 && 'col-span-2 md:max-lg:col-span-1',
+                    )}
+                  >
+                    <Image
+                      src={src}
+                      alt={alt}
+                      fill
+                      sizes="(max-width: 1024px) 50vw, 340px"
+                      className="object-cover"
+                    />
+                  </li>
+                ))}
+              </ul>
+              <div>
+                <h3 className="text-xl font-semibold tracking-[-.03em]">
+                  Community
+                </h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
+                  As Web Development Lead at UMT ACM, I run workshops for
+                  students who want to move beyond tutorials. I&apos;ve also
+                  helped organize TechVerse, a 12-hour hackathon, and competed
+                  at Softcom &apos;25.
+                </p>
+              </div>
+            </Card>
+          </BentoGrid>
+        </Section>
+
+        <Section id="contact" className="pb-10 lg:pb-14">
+          <Card className="p-0 sm:p-0">
+            {/* Behind the links on wide screens, cropped by the card's edge. */}
+            <ContactGlobe className="mx-auto mt-6 -mb-6 w-4/5 max-w-[420px] lg:absolute lg:-top-10 lg:-right-24 lg:m-0 lg:w-[660px] lg:max-w-none" />
+
+            {/* Lets drags reach the globe through the empty space. */}
+            <div className="pointer-events-none relative flex flex-col gap-10 p-6 *:pointer-events-auto sm:p-10 lg:min-h-[600px] lg:justify-between lg:p-14">
+              <div className="lg:w-[52%]">
+                <h2
+                  id="contact-title"
+                  className="text-[clamp(2.75rem,7vw,5.25rem)] leading-[.95] font-semibold tracking-[-.055em]"
                 >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  Let&apos;s make it{' '}
+                  <span className="text-muted-foreground">real.</span>
+                </h2>
+                <p className="mt-6 max-w-md text-muted-foreground">
+                  Want to talk about a project, a developer role, or engineering
+                  work? Email or WhatsApp works best.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Button size="lg" asChild>
+                    <Link href={`mailto:${contact.email}`}>Email me</Link>
+                  </Button>
+                  <Button size="lg" variant="outline" asChild>
+                    <Link
+                      href={resumePath}
+                      prefetch={false}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Résumé
+                    </Link>
+                  </Button>
+                  <p className="ml-2 text-sm text-muted-foreground">
+                    It&apos;s <LahoreTime /> here in Lahore
+                  </p>
+                </div>
+              </div>
+
+              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {contactLinks.map(({ label, detail, href, icon }) => (
+                  <li key={label} className="min-w-0">
+                    <Link
+                      href={href}
+                      {...(!href.startsWith('mailto:') && {
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                      })}
+                      className="flex h-full items-center gap-4 rounded-2xl border bg-secondary p-4 transition-[border-color] duration-150 hover:border-input"
+                    >
+                      {icon}
+                      <span className="min-w-0">
+                        <span className="block font-medium">{label}</span>
+                        <span className="block truncate text-sm text-muted-foreground">
+                          {detail}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Card>
         </Section>
       </main>
 
-      <footer className="border-t py-8 text-sm text-muted-foreground">
-        <Container>© {new Date().getFullYear()} Uneeb Bhatti</Container>
+      <footer className="pb-8 text-sm text-muted-foreground">
+        {/* Leaves the right corner to Bloop. */}
+        <Container className="flex flex-wrap gap-x-6 gap-y-2 pr-24 md:pr-24">
+          <p className="py-1">© {new Date().getFullYear()} Uneeb Bhatti</p>
+          <MotionToggle />
+        </Container>
       </footer>
 
       <Assistant />

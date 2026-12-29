@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import * as THREE from "three";
-import { cn } from "@/lib/cn";
-import type { Mood } from "./bloop-mood";
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { cn } from '@/lib/cn';
+import type { Mood } from './bloop-mood';
 
 export type BloopProps = {
   /** Which of the four moods to show. Changing it blends smoothly; nothing is rebuilt. */
@@ -23,11 +23,11 @@ const H = 54; // sphere height segments
 const FLOOR = -1;
 const BASE_Y = 0.82;
 const BOT = -0.78;
-const MOODS: Mood[] = ["idle", "listening", "thinking", "speaking"];
+const MOODS: Mood[] = ['idle', 'listening', 'thinking', 'speaking'];
 
 export default function Bloop({
-  mood = "idle",
-  color = "#7597eb",
+  mood = 'idle',
+  color = '#7597eb',
   jiggle = 1,
   shadowOpacity = 0.3,
   className,
@@ -45,7 +45,9 @@ export default function Bloop({
     const host = hostRef.current;
     if (!host) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -57,7 +59,8 @@ export default function Bloop({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     const el = renderer.domElement;
-    el.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    el.style.cssText =
+      'position:absolute;inset:0;width:100%;height:100%;display:block';
     host.appendChild(el);
 
     const scene = new THREE.Scene();
@@ -65,20 +68,20 @@ export default function Bloop({
 
     /* Studio-style reflections for the glossy skin */
     try {
-      const c = document.createElement("canvas");
+      const c = document.createElement('canvas');
       c.width = 512;
       c.height = 256;
-      const g = c.getContext("2d")!;
+      const g = c.getContext('2d')!;
       const grad = g.createLinearGradient(0, 0, 0, 256);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.5, "#9fb4bd");
-      grad.addColorStop(1, "#2b3a41");
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.5, '#9fb4bd');
+      grad.addColorStop(1, '#2b3a41');
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 256);
-      g.fillStyle = "#ffffff";
+      g.fillStyle = '#ffffff';
       g.fillRect(380, 46, 90, 56);
       g.fillRect(300, 36, 50, 40);
-      g.fillStyle = "#cfe9f0";
+      g.fillStyle = '#cfe9f0';
       g.fillRect(110, 60, 60, 80);
       const envTex = new THREE.CanvasTexture(c);
       envTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -206,11 +209,18 @@ export default function Bloop({
     };
 
     /* ---------- Face ---------- */
-    const navy = new THREE.MeshStandardMaterial({ color: "#0d1b24", roughness: 0.18, metalness: 0 });
+    const navy = new THREE.MeshStandardMaterial({
+      color: '#0d1b24',
+      roughness: 0.18,
+      metalness: 0,
+    });
     const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const mouthInner = new THREE.MeshStandardMaterial({ color: "#3a1220", roughness: 0.4 });
+    const mouthInner = new THREE.MeshStandardMaterial({
+      color: '#3a1220',
+      roughness: 0.4,
+    });
     const cheekMat = new THREE.MeshBasicMaterial({
-      color: "#ff8fae",
+      color: '#ff8fae',
       transparent: true,
       opacity: 0.88,
       depthWrite: false,
@@ -245,15 +255,26 @@ export default function Bloop({
     face.add(cheekL, cheekR);
 
     const mouth = new THREE.Group();
-    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 10, 28, Math.PI), navy);
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.07, 0.016, 10, 28, Math.PI),
+      navy,
+    );
     smile.rotation.z = Math.PI;
     smile.position.y = 0.035;
-    const mouthOpen = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), mouthInner);
+    const mouthOpen = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 20, 16),
+      mouthInner,
+    );
     mouthOpen.visible = false;
     mouth.add(smile, mouthOpen);
     face.add(mouth);
 
-    const place = (obj: THREE.Object3D, yaw: number, pitch: number, lift: number) => {
+    const place = (
+      obj: THREE.Object3D,
+      yaw: number,
+      pitch: number,
+      lift: number,
+    ) => {
       const cp = Math.cos(pitch);
       const dx = Math.sin(yaw) * cp;
       const dy = Math.sin(pitch);
@@ -284,13 +305,13 @@ export default function Bloop({
     });
 
     /* ---------- Ground shadow ---------- */
-    const shCanvas = document.createElement("canvas");
+    const shCanvas = document.createElement('canvas');
     shCanvas.width = shCanvas.height = 128;
-    const sg = shCanvas.getContext("2d")!;
+    const sg = shCanvas.getContext('2d')!;
     const rg = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
-    rg.addColorStop(0, "rgba(255,255,255,1)");
-    rg.addColorStop(0.5, "rgba(255,255,255,0.55)");
-    rg.addColorStop(1, "rgba(255,255,255,0)");
+    rg.addColorStop(0, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
     sg.fillStyle = rg;
     sg.fillRect(0, 0, 128, 128);
     const shTex = new THREE.CanvasTexture(shCanvas);
@@ -307,7 +328,12 @@ export default function Bloop({
     scene.add(shadow);
 
     /* ---------- State ---------- */
-    const weights: Record<Mood, number> = { idle: 1, listening: 0, thinking: 0, speaking: 0 };
+    const weights: Record<Mood, number> = {
+      idle: 1,
+      listening: 0,
+      thinking: 0,
+      speaking: 0,
+    };
     let prevMood: Mood = live.current.mood;
 
     const ptr = { x: 0, y: 0 };
@@ -349,7 +375,8 @@ export default function Bloop({
         energy = Math.max(energy, 0.35);
       }
       const km = 1 - Math.exp(-dt * 5);
-      for (const k of MOODS) weights[k] += ((k === props.mood ? 1 : 0) - weights[k]) * km;
+      for (const k of MOODS)
+        weights[k] += ((k === props.mood ? 1 : 0) - weights[k]) * km;
       const L = weights.listening;
       const Th = weights.thinking;
       const S = weights.speaking;
@@ -376,7 +403,10 @@ export default function Bloop({
       /* jelly energy */
       const jig = Math.max(0, Math.min(2, props.jiggle));
       energy *= Math.exp(-dt * 1.8);
-      P.amp = (reduce ? 0.3 : 1) * jig * (0.016 + energy * 0.06 + S * 0.014 + Th * 0.006);
+      P.amp =
+        (reduce ? 0.3 : 1) *
+        jig *
+        (0.016 + energy * 0.06 + S * 0.014 + Th * 0.006);
       P.sway = (lagX - gaze.x) * 0.4 * jig;
       P.swayZ = L * 0.15 + S * 0.03 * Math.sin(t * 10.5);
 
@@ -463,7 +493,10 @@ export default function Bloop({
       /* mouth */
       const talk =
         S *
-        (0.3 + 0.7 * Math.abs(Math.sin(t * 10.5)) * (0.6 + 0.4 * Math.abs(Math.sin(t * 3.3 + 0.8))));
+        (0.3 +
+          0.7 *
+            Math.abs(Math.sin(t * 10.5)) *
+            (0.6 + 0.4 * Math.abs(Math.sin(t * 3.3 + 0.8))));
       const open = Math.max(talk, L * 0.18);
       place(mouth, gaze.x * 0.12 + Th * 0.15, -0.3 + gaze.y * 0.06, 0.004);
       const isOpen = open > 0.07;
@@ -486,13 +519,21 @@ export default function Bloop({
         const d = dots[i];
         const sp = dotSpec[i];
         d.visible = Th > 0.02;
-        d.position.set(sp.x, sp.y + Math.sin(t * 2.4 + i * 0.9) * 0.04 + J.y * 0.5, 0.2);
+        d.position.set(
+          sp.x,
+          sp.y + Math.sin(t * 2.4 + i * 0.9) * 0.04 + J.y * 0.5,
+          0.2,
+        );
         d.scale.setScalar(sp.r * Th * (1 + 0.12 * Math.sin(t * 3 + i)));
       }
 
       /* shadow shrinks as the blob leaves the ground */
       const lift = Math.min(J.y, 1);
-      shadow.scale.set(2.3 * sx * (1 - lift * 0.35), 1.3 * sx * (1 - lift * 0.35), 1);
+      shadow.scale.set(
+        2.3 * sx * (1 - lift * 0.35),
+        1.3 * sx * (1 - lift * 0.35),
+        1,
+      );
       shadowMat.opacity = props.shadowOpacity * (1 - lift * 0.8);
     };
 
@@ -519,9 +560,9 @@ export default function Bloop({
       onMove(e);
       poke();
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onLeave);
-    host.addEventListener("pointerdown", onDown);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    host.addEventListener('pointerdown', onDown);
 
     /* ---------- Size, visibility, loop ---------- */
     const resize = () => {
@@ -559,9 +600,9 @@ export default function Bloop({
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
-      host.removeEventListener("pointerdown", onDown);
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      host.removeEventListener('pointerdown', onDown);
       ro.disconnect();
       io.disconnect();
       scene.traverse((o) => {
@@ -581,10 +622,7 @@ export default function Bloop({
   return (
     <div
       ref={hostRef}
-      className={cn(
-        "relative size-full touch-manipulation",
-        className,
-      )}
+      className={cn('relative size-full touch-manipulation', className)}
       aria-hidden="true"
     />
   );

@@ -20,6 +20,8 @@ export interface CommandContext {
   print: (...lines: OutputLine[]) => void;
   clear: () => void;
   setShape: (name: ShapeName) => void;
+  /** Pauses or resumes every animation; returns whether motion is now on. */
+  toggleMotion: () => boolean;
   goTo: (id: string) => void;
   openLink: (href: string) => void;
   ask: (question: string) => void;
@@ -58,7 +60,10 @@ function linkCommand(name: string, description: string, href: string): Command {
     name,
     description,
     run: (_, { print, openLink }) => {
-      print({ text: `Opening ${href.replace(/^(mailto:|https:\/\/)/, '')}`, href });
+      print({
+        text: `Opening ${href.replace(/^(mailto:|https:\/\/)/, '')}`,
+        href,
+      });
       openLink(href);
     },
   };
@@ -143,7 +148,9 @@ export const commands: Command[] = [
         return;
       }
       print({
-        text: `${project.title}: ${project.href.replace(/^https:\/\/|\/$/g, '')}`,
+        text: project.href
+          ? `${project.title}: ${project.href.replace(/^https:\/\/|\/$/g, '')}`
+          : project.title,
         href: project.href,
       });
       goTo(`project-${project.slug}`);
@@ -169,6 +176,12 @@ export const commands: Command[] = [
       setShape(name);
       print({ text: `Now showing the ${shapeLabels[name]}. Drag to spin it.` });
     },
+  },
+  {
+    name: 'motion',
+    description: 'Pause or play animations',
+    run: (_, { print, toggleMotion }) =>
+      print({ text: `Animations ${toggleMotion() ? 'on' : 'paused'}.` }),
   },
   {
     name: 'ask',

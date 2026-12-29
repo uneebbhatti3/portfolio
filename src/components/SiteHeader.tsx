@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Menu } from 'lucide-react';
-import { goTo } from '@/components/Console';
+import { goTo, useConsole } from '@/components/Console';
 import { Button } from '@/components/ui/button';
 import Container from '@/components/ui/container';
 import {
@@ -23,6 +23,7 @@ const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
 });
 
 export default function SiteHeader() {
+  const { setChatOpen } = useConsole();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // The palette's code loads the first time someone opens it.
@@ -30,6 +31,7 @@ export default function SiteHeader() {
 
   // The open menu locks scrolling, so the jump waits until it has closed.
   const menuTarget = useRef<string | null>(null);
+  const chatRequested = useRef(false);
 
   const openPalette = () => {
     setPaletteUsed(true);
@@ -87,6 +89,11 @@ export default function SiteHeader() {
           </SheetTrigger>
           <SheetContent
             onCloseAutoFocus={(event) => {
+              if (chatRequested.current) {
+                chatRequested.current = false;
+                setChatOpen(true);
+                return;
+              }
               if (!menuTarget.current) return;
               event.preventDefault();
               goTo(menuTarget.current);
@@ -126,6 +133,17 @@ export default function SiteHeader() {
               </SheetClose>
               <Button size="lg" className="mt-6" onClick={openPalette}>
                 Run a command
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="mt-3"
+                onClick={() => {
+                  chatRequested.current = true;
+                  setMenuOpen(false);
+                }}
+              >
+                Ask Bloop
               </Button>
             </nav>
           </SheetContent>

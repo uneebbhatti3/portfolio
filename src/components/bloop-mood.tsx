@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
-export type Mood = "idle" | "listening" | "thinking" | "speaking";
+export type Mood = 'idle' | 'listening' | 'thinking' | 'speaking';
 
-export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
+export type ChatStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
 /**
  * Turns your chat state into one of Bloop's four moods.
@@ -12,10 +12,10 @@ export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
  * while a reply is streaming does not pull Bloop out of "speaking".
  */
 export function deriveMood(status: ChatStatus, inputActive: boolean): Mood {
-  if (status === "streaming") return "speaking";
-  if (status === "submitted") return "thinking";
-  if (inputActive) return "listening";
-  return "idle";
+  if (status === 'streaming') return 'speaking';
+  if (status === 'submitted') return 'thinking';
+  if (inputActive) return 'listening';
+  return 'idle';
 }
 
 /**

@@ -11,6 +11,7 @@ import {
 import { askBloop, describeError, type ChatTurn } from '@/lib/ask-bloop';
 import { runCommand, type OutputLine } from '@/lib/commands';
 import type { ShapeName } from '@/lib/shapes';
+import { useReducedMotion } from '@/lib/use-media-query';
 
 export interface ConsoleLine extends OutputLine {
   id: number;
@@ -24,6 +25,11 @@ interface ConsoleValue {
   /** True while Bloop is replying. */
   busy: boolean;
   run: (input: string) => void;
+  /** Whether looping animations may run. */
+  motion: boolean;
+  toggleMotion: () => boolean;
+  chatOpen: boolean;
+  setChatOpen: (open: boolean) => void;
 }
 
 /** What the terminal's intro types out, kept as its first lines of output. */
@@ -61,6 +67,11 @@ export default function ConsoleProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<ConsoleLine[]>(introLines);
   const [shape, setShape] = useState<ShapeName>('trefoil');
   const [busy, setBusy] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const reducedMotion = useReducedMotion();
+  // Null until the visitor chooses, so the system preference decides first.
+  const [motionChoice, setMotionChoice] = useState<boolean | null>(null);
+  const motion = motionChoice ?? !reducedMotion;
   const nextId = useRef(0);
   const turns = useRef<ChatTurn[]>([]);
   const request = useRef<AbortController | null>(null);
@@ -116,18 +127,35 @@ export default function ConsoleProvider({ children }: { children: ReactNode }) {
     setLines([]);
   };
 
+  const toggleMotion = () => {
+    setMotionChoice(!motion);
+    return !motion;
+  };
+
   const run = (input: string) =>
     runCommand(input, {
       print: (...added) => append(added),
       clear,
       setShape,
+      toggleMotion,
       goTo,
       openLink,
       ask: (question) => void ask(question),
     });
 
   return (
-    <ConsoleContext value={{ lines, shape, busy, run }}>
+    <ConsoleContext
+      value={{
+        lines,
+        shape,
+        busy,
+        run,
+        motion,
+        toggleMotion,
+        chatOpen,
+        setChatOpen,
+      }}
+    >
       {children}
     </ConsoleContext>
   );

@@ -29,7 +29,7 @@ const definitions: Record<ShapeName, ShapeDefinition> = {
       cos(t) - 2 * cos(2 * t),
       -sin(3 * t),
     ],
-    tubeRadius: 0.62,
+    tubeRadius: 0.5,
   },
   torus: {
     curve: (t) => [2.2 * cos(t), 2.2 * sin(t), 0],
@@ -63,6 +63,11 @@ function cross(a: Vector, b: Vector): Vector {
   ];
 }
 
+const ring = Array.from({ length: TUBE_SAMPLES }, (_, j) => {
+  const angle = (j / TUBE_SAMPLES) * 2 * PI;
+  return [cos(angle), sin(angle)] as const;
+});
+
 function build({ curve, tubeRadius }: ShapeDefinition): ShapeGeometry {
   const positions = new Float32Array(pointCount * 3);
   const normals = new Float32Array(pointCount * 3);
@@ -90,10 +95,9 @@ function build({ curve, tubeRadius }: ShapeDefinition): ShapeGeometry {
     const binormal = normalize(cross(tangent, bend));
     const normal = cross(binormal, tangent);
 
-    for (let j = 0; j < TUBE_SAMPLES; j++) {
-      const angle = (j / TUBE_SAMPLES) * 2 * PI;
+    for (const [across, up] of ring) {
       for (let axis = 0; axis < 3; axis++) {
-        const n = normal[axis] * cos(angle) + binormal[axis] * sin(angle);
+        const n = normal[axis] * across + binormal[axis] * up;
         normals[offset] = n;
         positions[offset] = center[axis] + tubeRadius * n;
         offset++;

@@ -1,24 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useConsole } from '@/components/Console';
-import { Button } from '@/components/ui/button';
 import { createAsciiRenderer, type AsciiRenderer } from '@/lib/ascii-renderer';
 import { cn } from '@/lib/cn';
-import { useInView } from '@/lib/use-in-view';
-import { useReducedMotion } from '@/lib/use-media-query';
+import { usePlaying } from '@/lib/use-playing';
 
 export default function AsciiShape({ className }: { className?: string }) {
   const { shape } = useConsole();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<AsciiRenderer | null>(null);
-  const reducedMotion = useReducedMotion();
-  const inView = useInView(canvasRef);
-  // Null until the visitor chooses, so the system preference decides first.
-  const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
-  const wantsMotion = choice ? choice === 'play' : !reducedMotion;
-  const playing = wantsMotion && inView;
+  const playing = usePlaying(canvasRef);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -53,20 +45,6 @@ export default function AsciiShape({ className }: { className?: string }) {
         aria-hidden="true"
         className="absolute inset-0 size-full cursor-grab touch-pan-y font-mono active:cursor-grabbing"
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="absolute top-0 -left-2.5 text-muted-foreground lg:top-4 lg:left-[14%]"
-        onClick={() => setChoice(wantsMotion ? 'pause' : 'play')}
-      >
-        {wantsMotion ? (
-          <Pause aria-hidden="true" />
-        ) : (
-          <Play aria-hidden="true" />
-        )}
-        {wantsMotion ? 'Pause' : 'Play'}
-        <span className="sr-only">the rotating shape</span>
-      </Button>
     </div>
   );
 }

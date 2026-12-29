@@ -5,7 +5,10 @@ const COLOR_STEPS = 5;
 const FRAME_MS = 1000 / 30;
 const MORPH_MS = 900;
 const CAMERA_DISTANCE = 9;
-const SPIN_SPEED = 0.35;
+// The shape rolls in place and sways. A full turn would show it edge-on, where
+// a knot no longer reads as a knot.
+const ROLL_SPEED = 0.35;
+const SWAY = 0.35;
 const BASE_PITCH = 0.45;
 
 // Directional light from the upper left, slightly towards the viewer.
@@ -50,7 +53,8 @@ export function createAsciiRenderer(
   let playing = false;
   let frameId = 0;
   let lastFrame = 0;
-  let yaw = 0.5;
+  let roll = 0;
+  let yaw = 0;
   let pitchOffset = 0;
   let yawVelocity = 0;
   let tiltX = 0;
@@ -101,6 +105,8 @@ export function createAsciiRenderer(
 
     const pitch = BASE_PITCH + pitchOffset + tiltX;
     const turn = yaw + tiltY;
+    const sinRoll = Math.sin(roll);
+    const cosRoll = Math.cos(roll);
     const sinPitch = Math.sin(pitch);
     const cosPitch = Math.cos(pitch);
     const sinYaw = Math.sin(turn);
@@ -111,8 +117,8 @@ export function createAsciiRenderer(
 
     for (let point = 0; point < pointCount; point += pointStride) {
       const i = point * 3;
-      const px = positions[i];
-      const py = positions[i + 1];
+      const px = positions[i] * cosRoll - positions[i + 1] * sinRoll;
+      const py = positions[i] * sinRoll + positions[i + 1] * cosRoll;
       const pz = positions[i + 2];
       const y = py * cosPitch - pz * sinPitch;
       const zPitched = py * sinPitch + pz * cosPitch;
@@ -130,15 +136,14 @@ export function createAsciiRenderer(
       if (inverseDepth <= depth[cell]) continue;
       depth[cell] = inverseDepth;
 
-      const nx = normals[i];
-      const ny = normals[i + 1];
+      const nx = normals[i] * cosRoll - normals[i + 1] * sinRoll;
+      const ny = normals[i] * sinRoll + normals[i + 1] * cosRoll;
       const nz = normals[i + 2];
       const normalY = ny * cosPitch - nz * sinPitch;
       const nzPitched = ny * sinPitch + nz * cosPitch;
       const normalX = nx * cosYaw + nzPitched * sinYaw;
       const normalZ = nzPitched * cosYaw - nx * sinYaw;
-      const facing =
-        normalX * LIGHT_X + normalY * LIGHT_Y + normalZ * LIGHT_Z;
+      const facing = normalX * LIGHT_X + normalY * LIGHT_Y + normalZ * LIGHT_Z;
       light[cell] = Math.max(0, (facing + LIGHT_WRAP) / (1 + LIGHT_WRAP));
     }
 
@@ -164,16 +169,15 @@ export function createAsciiRenderer(
 
   const applyMorph = (progress: number) => {
     const eased =
-      progress < 0.5
-        ? 4 * progress ** 3
-        : 1 - (-2 * progress + 2) ** 3 / 2;
+      progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
     for (let i = 0; i < positions.length; i += 3) {
       for (let axis = i; axis < i + 3; axis++) {
         positions[axis] =
           fromPositions[axis] +
           (target.positions[axis] - fromPositions[axis]) * eased;
         normals[axis] =
-          fromNormals[axis] + (target.normals[axis] - fromNormals[axis]) * eased;
+          fromNormals[axis] +
+          (target.normals[axis] - fromNormals[axis]) * eased;
       }
       const length =
         Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
@@ -198,7 +202,11 @@ export function createAsciiRenderer(
     const seconds = Math.min(elapsed, 100) / 1000;
 
     if (dragPointer === null) {
-      yaw += (SPIN_SPEED + yawVelocity) * seconds;
+      roll += ROLL_SPEED * seconds;
+      yaw += yawVelocity * seconds;
+      // After a drag it settles on whichever side now faces the viewer.
+      const rest = Math.round(yaw / Math.PI) * Math.PI + SWAY * Math.sin(roll);
+      yaw += (rest - yaw) * (1 - Math.exp(-seconds * 0.8));
       yawVelocity *= Math.exp(-seconds * 2);
       pitchOffset *= Math.exp(-seconds * 0.8);
     }
@@ -294,7 +302,7 @@ export function createAsciiRenderer(
       if (!width || !height) return;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const small = height < 400;
-      const fontSize = (small ? 8 : 11) * ratio;
+      const fontSize = (small ? 7 : 9) * ratio;
       const family = getComputedStyle(canvas).fontFamily;
 
       context.font = `600 semi-condensed ${fontSize}px ${family}`;

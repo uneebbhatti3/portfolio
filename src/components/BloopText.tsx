@@ -22,7 +22,7 @@ export default function BloopText({ children: text }: { children: string }) {
         <Link
           key={key}
           href={url}
-          className="text-brand-soft underline underline-offset-2"
+          className="underline underline-offset-2"
           {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
         >
           {label ?? url}

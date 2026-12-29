@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   useEffect,
@@ -6,55 +6,72 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
-} from "react";
-import dynamic from "next/dynamic";
-import Image from "next/image";
-import { ArrowUp, X } from "lucide-react";
-import BloopText from "@/components/BloopText";
-import { deriveMood, useHeldMood, type ChatStatus } from "@/components/bloop-mood";
-import { askBloop, describeError, MAX_MESSAGE_LENGTH } from "@/lib/ask-bloop";
-import { cn } from "@/lib/cn";
-import { useInView } from "@/lib/use-in-view";
+} from 'react';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import { ArrowUp, X } from 'lucide-react';
+import BloopText from '@/components/BloopText';
+import {
+  deriveMood,
+  useHeldMood,
+  type ChatStatus,
+} from '@/components/bloop-mood';
+import { useConsole } from '@/components/Console';
+import { askBloop, describeError, MAX_MESSAGE_LENGTH } from '@/lib/ask-bloop';
+import { cn } from '@/lib/cn';
+import { useInView } from '@/lib/use-in-view';
 
-const StillBloop = () => <Image src="/bloop.webp" alt="" width={56} height={56} className="size-full" />;
+const StillBloop = () => (
+  <Image
+    src="/bloop.webp"
+    alt=""
+    width={56}
+    height={56}
+    className="size-full"
+  />
+);
 
 // Loads three.js, so it waits until someone reaches for Bloop.
-const loadBloop = () => import("@/components/Bloop");
+const loadBloop = () => import('@/components/Bloop');
 const Bloop = dynamic(loadBloop, { ssr: false, loading: StillBloop });
 
 interface ChatMessage {
   id: string;
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   content: string;
 }
 
 const createId = () => Math.random().toString(36).slice(2);
 
 export default function Assistant() {
-  const [open, setOpen] = useState(false);
+  const { chatOpen: open, setChatOpen: setOpen } = useConsole();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
-  const [status, setStatus] = useState<ChatStatus>("ready");
+  const [input, setInput] = useState('');
+  const [status, setStatus] = useState<ChatStatus>('ready');
   const [error, setError] = useState<string | null>(null);
   const [inputActive, setInputActive] = useState(false);
 
-  const bloopRef = useRef<HTMLButtonElement>(null);
+  // Whatever opened the chat gets focus back when it closes.
+  const openerRef = useRef<Element | null>(null);
   const terminalRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const mood = useHeldMood(deriveMood(status, open && inputActive));
-  const busy = status === "submitted" || status === "streaming";
+  const busy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
-    terminalRef.current = document.getElementById("terminal");
+    terminalRef.current = document.getElementById('terminal');
   }, []);
-  // On small screens Bloop would cover the terminal, where `ask` reaches it anyway.
+  // On tablets Bloop would cover the terminal, where `ask` reaches it anyway.
+  // On phones it would cover text everywhere, so the menu opens the chat instead.
   const terminalInView = useInView(terminalRef);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (!open) return;
+    openerRef.current = document.activeElement;
+    inputRef.current?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -65,39 +82,38 @@ export default function Assistant() {
 
   const close = () => {
     setOpen(false);
-    bloopRef.current?.focus();
+    if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
   };
 
   const send = async (text: string) => {
     const content = text.trim();
     if (!content || busy) return;
 
-    const userMessage: ChatMessage = { id: createId(), role: "user", content };
+    const userMessage: ChatMessage = { id: createId(), role: 'user', content };
     const replyId = createId();
     const history = [...messages, userMessage];
 
     setMessages(history);
-    setInput("");
+    setInput('');
     setError(null);
-    setStatus("submitted");
+    setStatus('submitted');
 
     const controller = new AbortController();
     abortRef.current = controller;
 
     try {
-      await askBloop(
-        history,
-        controller.signal,
-        (reply) => {
-          setStatus("streaming");
-          setMessages([...history, { id: replyId, role: "assistant", content: reply }]);
-        },
-      );
-      setStatus("ready");
+      await askBloop(history, controller.signal, (reply) => {
+        setStatus('streaming');
+        setMessages([
+          ...history,
+          { id: replyId, role: 'assistant', content: reply },
+        ]);
+      });
+      setStatus('ready');
     } catch (caught) {
       if (controller.signal.aborted) return;
       setError(describeError(caught));
-      setStatus("error");
+      setStatus('error');
     }
   };
 
@@ -107,7 +123,7 @@ export default function Assistant() {
   };
 
   const onInputKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       void send(input);
     }
@@ -117,7 +133,7 @@ export default function Assistant() {
     <div
       className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-40 flex pointer-events-none flex-col items-end gap-2"
       onKeyDown={(event) => {
-        if (event.key === "Escape" && open) close();
+        if (event.key === 'Escape' && open) close();
       }}
     >
       <section
@@ -125,9 +141,11 @@ export default function Assistant() {
         aria-label="Chat with Bloop"
         inert={!open}
         className={cn(
-          "flex h-[min(28rem,calc(100svh-12rem))] w-[min(22rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-lg border bg-popover",
-          "transition-[opacity,transform] duration-200 ease-emil",
-          open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-[.97] opacity-0",
+          'flex h-[min(28rem,calc(100svh-12rem))] w-[min(22rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-lg border bg-popover',
+          'transition-[opacity,transform] duration-200 ease-emil',
+          open
+            ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+            : 'pointer-events-none translate-y-2 scale-[.97] opacity-0',
         )}
       >
         <header className="flex items-center justify-between border-b py-3 pr-2 pl-4">
@@ -145,29 +163,40 @@ export default function Assistant() {
           </button>
         </header>
 
-        <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+        <div
+          ref={listRef}
+          className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+          aria-live="polite"
+        >
           {messages.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              Hi, I&apos;m Bloop. Ask me about Uneeb&apos;s projects, stack or experience.
+              Hi, I&apos;m Bloop. Ask me about Uneeb&apos;s projects, stack or
+              experience.
             </p>
           )}
           {messages.map((message) => (
             <p
               key={message.id}
               className={cn(
-                "max-w-[85%] rounded-md px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap",
-                message.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-secondary",
+                'max-w-[85%] rounded-md px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
+                message.role === 'user'
+                  ? 'ml-auto bg-foreground text-background'
+                  : 'bg-secondary',
               )}
             >
-              {!message.content
-                ? "…"
-                : message.role === "assistant"
-                  ? <BloopText>{message.content}</BloopText>
-                  : message.content}
+              {!message.content ? (
+                '…'
+              ) : message.role === 'assistant' ? (
+                <BloopText>{message.content}</BloopText>
+              ) : (
+                message.content
+              )}
             </p>
           ))}
-          {status === "submitted" && (
-            <p className="w-fit rounded-md bg-secondary px-3 py-2 text-sm text-muted-foreground">Thinking…</p>
+          {status === 'submitted' && (
+            <p className="w-fit rounded-md bg-secondary px-3 py-2 text-sm text-muted-foreground">
+              Thinking…
+            </p>
           )}
           {error && (
             <p role="alert" className="text-sm text-muted-foreground">
@@ -197,7 +226,7 @@ export default function Assistant() {
             type="submit"
             disabled={!input.trim() || busy}
             aria-label="Send message"
-            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-sm bg-primary text-primary-foreground transition-[opacity,scale] duration-150 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,scale] duration-150 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowUp className="size-4" aria-hidden />
           </button>
@@ -205,17 +234,19 @@ export default function Assistant() {
       </section>
 
       <button
-        ref={bloopRef}
         type="button"
         aria-expanded={open}
         aria-controls="assistant-panel"
-        aria-label={open ? "Close the chat with Bloop" : "Chat with Bloop, my assistant"}
+        aria-label={
+          open ? 'Close the chat with Bloop' : 'Chat with Bloop, my assistant'
+        }
         onPointerEnter={() => void loadBloop()}
         onFocus={() => void loadBloop()}
         onClick={() => (open ? close() : setOpen(true))}
         className={cn(
-          "pointer-events-auto relative size-14 rounded-full",
-          terminalInView && !open && "max-lg:invisible",
+          'pointer-events-auto relative size-14 rounded-full',
+          !open && 'max-md:hidden',
+          terminalInView && !open && 'max-lg:invisible',
         )}
       >
         {open ? <Bloop mood={mood} /> : <StillBloop />}

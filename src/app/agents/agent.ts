@@ -16,7 +16,7 @@ import {
 const projectFacts = projects
   .map(
     (p) =>
-      `- ${p.title} (${p.year}): ${p.desc} Stack: ${p.tags.join(', ')}. Link: ${p.href}`,
+      `- ${p.title} (${p.year}): ${p.desc} Stack: ${p.tags.join(', ')}. ${p.href ? `Link: ${p.href}` : 'The site is no longer online.'}`,
   )
   .join('\n');
 

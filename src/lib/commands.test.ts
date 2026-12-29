@@ -17,6 +17,10 @@ function run(input: string) {
       }),
     clear: () => calls.push('clear'),
     setShape: (name) => calls.push(`shape ${name}`),
+    toggleMotion: () => {
+      calls.push('motion');
+      return true;
+    },
     goTo: (id) => calls.push(`goTo ${id}`),
     openLink: (href) => calls.push(`link ${href}`),
     ask: (question) => calls.push(`ask ${question}`),
@@ -37,6 +41,7 @@ test('commands reach the page', () => {
   assert.ok(run('open buff').includes('goTo project-the-buff'));
   assert.deepEqual(run('ask Who is  he?'), ['ask Who is  he?']);
   assert.ok(run('resume').includes('link /Uneeb-Bhatti-Resume.pdf'));
+  assert.ok(run('motion').includes('motion'));
   assert.deepEqual(run('   '), []);
 });
 
@@ -54,7 +59,15 @@ test('Tab completes only when it changes the text', () => {
   assert.equal(completeInput('shape to'), 'shape torus');
   assert.equal(completeInput('open ha'), 'open hazri');
   assert.equal(completeInput('hel'), 'help');
-  for (const input of ['', '  ', 'help', 'shape ', 'shape torus', 'zzz', 'ask hi']) {
+  for (const input of [
+    '',
+    '  ',
+    'help',
+    'shape ',
+    'shape torus',
+    'zzz',
+    'ask hi',
+  ]) {
     assert.equal(completeInput(input), null, input);
   }
 });
