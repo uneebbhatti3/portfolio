@@ -96,7 +96,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   colorScheme: 'dark',
-  themeColor: '#1a1d22',
+  themeColor: '#0e0f10',
 };
 
 // One connected graph lets search engines and AI crawlers resolve the page,

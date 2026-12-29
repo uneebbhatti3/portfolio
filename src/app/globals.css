@@ -8,31 +8,29 @@
   color-scheme: dark;
   scrollbar-color: var(--input) transparent;
 
-  --background: #1a1d22;
-  --foreground: #e9ecf1;
-  --card: #22262c;
+  --background: #0e0f10;
+  --foreground: #ededec;
+  --card: #151617;
   --card-foreground: var(--foreground);
-  --popover: #22262c;
+  --popover: #151617;
   --popover-foreground: var(--foreground);
-  --secondary: #2b3038;
+  --secondary: #1e2021;
   --secondary-foreground: var(--foreground);
-  --muted: #2b3038;
-  --muted-foreground: #a3abb8;
-  --accent: #2b3038;
+  --muted: #1e2021;
+  --muted-foreground: #a0a2a4;
+  --accent: #1e2021;
   --accent-foreground: var(--foreground);
 
-  /* Blue means interactive or live. White text on it fails contrast. */
+  /* Blue is for buttons and the ASCII shape only. White text on it fails contrast. */
   --primary: #4d8dff;
   --primary-foreground: var(--background);
-  /* Small blue text on card or raised surfaces. */
-  --brand-soft: #7aaaff;
-  /* Shaded side of the ASCII shape and beam paths; never text. */
+  /* Shaded side of the ASCII shape; never text. */
   --brand-deep: #2f62c9;
 
   /* Decorative dividers. Controls need the stronger --input to pass 3:1. */
-  --border: #3a414c;
-  --input: #69727f;
-  --ring: var(--primary);
+  --border: #292b2d;
+  --input: #6d7073;
+  --ring: var(--foreground);
 }
 
 @theme inline {
@@ -50,19 +48,32 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-brand-soft: var(--brand-soft);
   --color-brand-deep: var(--brand-deep);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
 
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-mono: var(--font-martian), ui-monospace, Menlo, monospace;
   --ease-emil: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-orbit: orbit calc(var(--duration) * 1s) linear infinite;
+  @keyframes orbit {
+    from {
+      transform: rotate(calc(var(--angle) * 1deg))
+        translateY(calc(var(--radius) * 1px))
+        rotate(calc(var(--angle) * -1deg));
+    }
+    to {
+      transform: rotate(calc(var(--angle) * 1deg + 360deg))
+        translateY(calc(var(--radius) * 1px))
+        rotate(calc(var(--angle) * -1deg - 360deg));
+    }
+  }
 }
 
 @layer base {
@@ -75,8 +86,8 @@
   }
 
   ::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--foreground);
+    color: var(--background);
   }
 
   :focus-visible {

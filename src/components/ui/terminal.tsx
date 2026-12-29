@@ -288,7 +288,14 @@ export const Terminal = ({
         className
       )}
     >
-      <p className="border-b px-4 py-2 text-muted-foreground">{title}</p>
+      <div className="flex items-center gap-2 border-b px-4 py-3 text-xs text-muted-foreground">
+        <span aria-hidden="true" className="mr-2 flex gap-1.5">
+          <span className="size-2.5 rounded-full bg-border" />
+          <span className="size-2.5 rounded-full bg-border" />
+          <span className="size-2.5 rounded-full bg-border" />
+        </span>
+        {title}
+      </div>
       <div
         {...output}
         className={cn("h-32 overflow-y-auto sm:h-44 px-4 py-3", output?.className)}
