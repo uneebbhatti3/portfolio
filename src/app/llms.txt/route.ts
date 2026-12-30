@@ -27,7 +27,7 @@ function buildLlmsTxt(): string {
       'Projects',
       projects.map(
         (project) =>
-          `- [${project.title}](${project.href}) (${project.year}): ${project.desc} Stack: ${project.tags.join(', ')}.`,
+          `- ${project.href ? `[${project.title}](${project.href})` : project.title} (${project.year}): ${project.desc} Stack: ${project.tags.join(', ')}.`,
       ),
     ),
     ...section(
@@ -43,7 +43,9 @@ function buildLlmsTxt(): string {
     ),
     ...section(
       'Experience',
-      experience.map((entry) => `- ${entry.role}, ${entry.org} (${entry.when})`),
+      experience.map(
+        (entry) => `- ${entry.role}, ${entry.org} (${entry.when})`,
+      ),
     ),
     ...section(
       'Education',

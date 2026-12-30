@@ -5,6 +5,8 @@ import {
   type Event,
 } from '@google/adk';
 import rootAgent from '@/app/agents/agent';
+import { OpenRouterLlm } from '@/app/agents/openrouter-llm';
+import { isRateLimited } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -14,12 +16,10 @@ const MAX_MESSAGE_LENGTH = 2000;
 const USER_ID = 'portfolio-visitor';
 const APP_NAME = 'bloop_portfolio';
 
-// Under heavy load Gemini can sit for ~20s before returning 503, so each attempt
-// gets a deadline for its first chunk. Two attempts stay inside maxDuration.
-const FIRST_CHUNK_TIMEOUT_MS = 15_000;
-
-// The lighter model is the fallback when the main model is overloaded or slow.
-const FALLBACK_MODEL = 'gemini-flash-lite-latest';
+// An overloaded model can hang instead of failing, so each attempt gets a
+// deadline for its first chunk. The last one waits longer: nothing follows it.
+const FIRST_CHUNK_TIMEOUT_MS = 5_000;
+const LAST_CHUNK_TIMEOUT_MS = 20_000;
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -28,13 +28,14 @@ interface ChatMessage {
 
 // Runners are reused across requests; each request gets its own throwaway
 // session, because serverless instances do not keep memory between requests.
+// OpenRouter's free models go first when there is a key; Gemini is the fallback.
+const openRouterKey = process.env.OPENROUTER_API_KEY;
 const runners = [
-  new InMemoryRunner({ agent: rootAgent, appName: APP_NAME }),
-  new InMemoryRunner({
-    agent: rootAgent.clone({ model: FALLBACK_MODEL }),
-    appName: APP_NAME,
-  }),
-];
+  ...(openRouterKey
+    ? [rootAgent.clone({ model: new OpenRouterLlm(openRouterKey) })]
+    : []),
+  rootAgent,
+].map((agent) => new InMemoryRunner({ agent, appName: APP_NAME }));
 
 class FirstChunkTimeoutError extends Error {}
 
@@ -43,14 +44,16 @@ function parseMessages(body: unknown): ChatMessage[] | null {
   const { messages } = body as { messages?: unknown };
   if (!Array.isArray(messages) || messages.length === 0) return null;
 
-  const parsed = messages.slice(-MAX_MESSAGES).filter(
-    (message): message is ChatMessage =>
-      !!message &&
-      typeof message === 'object' &&
-      (message.role === 'user' || message.role === 'assistant') &&
-      typeof message.content === 'string' &&
-      message.content.trim().length > 0,
-  );
+  const parsed = messages
+    .slice(-MAX_MESSAGES)
+    .filter(
+      (message): message is ChatMessage =>
+        !!message &&
+        typeof message === 'object' &&
+        (message.role === 'user' || message.role === 'assistant') &&
+        typeof message.content === 'string' &&
+        message.content.trim().length > 0,
+    );
 
   const last = parsed.at(-1);
   if (!last || last.role !== 'user') return null;
@@ -136,11 +139,12 @@ async function* runAgent(
 
 /**
  * Waits for the first chunk before responding, so model errors become a proper
- * HTTP status instead of a stream that breaks mid-way. If the main model is
- * overloaded or slow, the fallback model gets one attempt in a fresh session.
+ * HTTP status instead of a stream that breaks mid-way. If the first model fails
+ * or is slow, the fallback gets one attempt in a fresh session.
  */
 async function startReply(messages: ChatMessage[], requestSignal: AbortSignal) {
   for (let attempt = 0; ; attempt++) {
+    const isLast = attempt === runners.length - 1;
     const controller = new AbortController();
     const forwardAbort = () => controller.abort();
     requestSignal.addEventListener('abort', forwardAbort, { once: true });
@@ -149,8 +153,9 @@ async function startReply(messages: ChatMessage[], requestSignal: AbortSignal) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(
-        () => reject(new FirstChunkTimeoutError('No reply before the deadline.')),
-        FIRST_CHUNK_TIMEOUT_MS,
+        () =>
+          reject(new FirstChunkTimeoutError('No reply before the deadline.')),
+        isLast ? LAST_CHUNK_TIMEOUT_MS : FIRST_CHUNK_TIMEOUT_MS,
       );
     });
 
@@ -162,8 +167,8 @@ async function startReply(messages: ChatMessage[], requestSignal: AbortSignal) {
       requestSignal.removeEventListener('abort', forwardAbort);
       // Do not await: an attempt that timed out may still be stuck upstream.
       void chunks.return(undefined).catch(() => undefined);
-      const canRetry = attempt + 1 < runners.length;
-      if (!canRetry || !isOverloaded(error) || requestSignal.aborted) throw error;
+      if (isLast || requestSignal.aborted) throw error;
+      console.warn('Chat model failed, using the fallback:', error);
     } finally {
       clearTimeout(timer);
     }
@@ -171,6 +176,15 @@ async function startReply(messages: ChatMessage[], requestSignal: AbortSignal) {
 }
 
 export async function POST(request: Request) {
+  // Vercel sets this header itself, so a visitor cannot fake it there.
+  const visitor =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  if (isRateLimited(visitor)) {
+    return new Response('Too many questions. Try again later.', {
+      status: 429,
+    });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

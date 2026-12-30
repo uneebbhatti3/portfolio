@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Instrument_Sans, Martian_Mono } from 'next/font/google';
 import './globals.css';
-import './marquee.css';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import Script from 'next/script';
@@ -13,14 +12,15 @@ import {
   socialLinks,
 } from '@/lib/data';
 
-const inter = Inter({
+const instrument = Instrument_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-instrument',
   display: 'swap',
 });
-const jetbrains = JetBrains_Mono({
+const martian = Martian_Mono({
   subsets: ['latin'],
-  variable: '--font-jetbrains',
+  axes: ['wdth'],
+  variable: '--font-martian',
   display: 'swap',
 });
 
@@ -95,6 +95,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  colorScheme: 'dark',
+  themeColor: '#0e0f10',
 };
 
 // One connected graph lets search engines and AI crawlers resolve the page,
@@ -157,7 +159,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrains.variable} scroll-smooth scroll-pt-[calc(env(safe-area-inset-top,0px)+70px)]`}
+      data-scroll-behavior="smooth"
+      className={`dark ${instrument.variable} ${martian.variable} scroll-pt-[calc(env(safe-area-inset-top,0px)+4rem)] motion-safe:scroll-smooth`}
     >
       <head>
         <script
@@ -167,7 +170,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="overflow-x-hidden bg-bg pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] font-sans text-base leading-[1.6] text-fg antialiased">
+      <body className="bg-background pb-[env(safe-area-inset-bottom,0px)] font-sans text-base leading-[1.6] text-foreground antialiased lg:text-[17px]">
         {children}
         <Analytics />
         <SpeedInsights />
