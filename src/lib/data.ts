@@ -98,7 +98,7 @@ export const projects: Project[] = [
     year: '2026 - Present',
     href: 'https://www.startupsclub.one/',
     image: '/work/startupsclub.png',
-    desc: 'Accountability platform for founders and developers: a daily standup, ship logs from GitHub commits, small clubs and six-week seasons. Built as my Final Year Project in a team of three, where I lead the backend (NestJS API, Prisma, PostgreSQL, Docker, CI/CD). The public site and waitlist are live.',
+    desc: 'Accountability platform for founders and developers: a daily standup, ship logs from GitHub commits, small clubs and six-week seasons. Our Final Year Project, built by a team of three where I lead the backend (NestJS API, Prisma, PostgreSQL, Docker, CI/CD). Our project proposal scored 9/10. The public site and waitlist are live.',
     tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
   },
   {
