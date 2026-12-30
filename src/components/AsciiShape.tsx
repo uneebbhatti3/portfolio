@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useConsole } from '@/components/Console';
 import { createAsciiRenderer, type AsciiRenderer } from '@/lib/ascii-renderer';
 import { cn } from '@/lib/cn';
@@ -11,10 +11,22 @@ export default function AsciiShape({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<AsciiRenderer | null>(null);
   const playing = usePlaying(canvasRef);
+  const [ready, setReady] = useState(false);
+
+  // Building the shape is slow on phones, so the rest of the page goes first.
+  useEffect(() => {
+    // Safari has no requestIdleCallback.
+    if (!window.requestIdleCallback) {
+      const timer = setTimeout(() => setReady(true), 200);
+      return () => clearTimeout(timer);
+    }
+    const idle = requestIdleCallback(() => setReady(true), { timeout: 2000 });
+    return () => cancelIdleCallback(idle);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !ready) return;
     const renderer = createAsciiRenderer(canvas, 'trefoil');
     if (!renderer) return;
     rendererRef.current = renderer;
@@ -33,10 +45,10 @@ export default function AsciiShape({ className }: { className?: string }) {
       renderer.destroy();
       rendererRef.current = null;
     };
-  }, []);
+  }, [ready]);
 
-  useEffect(() => rendererRef.current?.setPlaying(playing), [playing]);
-  useEffect(() => rendererRef.current?.setShape(shape), [shape]);
+  useEffect(() => rendererRef.current?.setPlaying(playing), [playing, ready]);
+  useEffect(() => rendererRef.current?.setShape(shape), [shape, ready]);
 
   return (
     <div className={cn('relative', className)}>

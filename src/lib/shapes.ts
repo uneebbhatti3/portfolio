@@ -63,10 +63,12 @@ function cross(a: Vector, b: Vector): Vector {
   ];
 }
 
-const ring = Array.from({ length: TUBE_SAMPLES }, (_, j) => {
-  const angle = (j / TUBE_SAMPLES) * 2 * PI;
-  return [cos(angle), sin(angle)] as const;
-});
+const ringAngles = Array.from(
+  { length: TUBE_SAMPLES },
+  (_, j) => (j / TUBE_SAMPLES) * 2 * PI,
+);
+const ringCos = ringAngles.map(cos);
+const ringSin = ringAngles.map(sin);
 
 function build({ curve, tubeRadius }: ShapeDefinition): ShapeGeometry {
   const positions = new Float32Array(pointCount * 3);
@@ -95,13 +97,23 @@ function build({ curve, tubeRadius }: ShapeDefinition): ShapeGeometry {
     const binormal = normalize(cross(tangent, bend));
     const normal = cross(binormal, tangent);
 
-    for (const [across, up] of ring) {
-      for (let axis = 0; axis < 3; axis++) {
-        const n = normal[axis] * across + binormal[axis] * up;
-        normals[offset] = n;
-        positions[offset] = center[axis] + tubeRadius * n;
-        offset++;
-      }
+    // Plain numbers: this runs 65,536 times while the page is starting.
+    const [centerX, centerY, centerZ] = center;
+    const [normalX, normalY, normalZ] = normal;
+    const [binormalX, binormalY, binormalZ] = binormal;
+    for (let j = 0; j < TUBE_SAMPLES; j++) {
+      const across = ringCos[j];
+      const up = ringSin[j];
+      const x = normalX * across + binormalX * up;
+      const y = normalY * across + binormalY * up;
+      const z = normalZ * across + binormalZ * up;
+      normals[offset] = x;
+      normals[offset + 1] = y;
+      normals[offset + 2] = z;
+      positions[offset] = centerX + tubeRadius * x;
+      positions[offset + 1] = centerY + tubeRadius * y;
+      positions[offset + 2] = centerZ + tubeRadius * z;
+      offset += 3;
     }
   }
   return { positions, normals };

@@ -41,13 +41,17 @@ export function createAsciiRenderer(
   let targetName = initialShape;
   let morphElapsed = MORPH_MS;
 
-  let atlas: HTMLCanvasElement | null = null;
+  // Glyph pixels, and the frame they are copied into. One putImageData per
+  // frame is far cheaper than a drawImage call for every character.
+  let atlas: Uint32Array | null = null;
+  let frame: ImageData | null = null;
+  let framePixels = new Uint32Array(0);
   let cellWidth = 1;
   let cellHeight = 1;
   let columns = 0;
   let rows = 0;
   let depth = new Float32Array(0);
-  let light = new Float32Array(0);
+  let nearest = new Int32Array(0);
   let pointStride = 1;
 
   let playing = false;
@@ -79,10 +83,10 @@ export function createAsciiRenderer(
       bright,
     ];
 
-    atlas = document.createElement('canvas');
-    atlas.width = cellWidth * RAMP.length;
-    atlas.height = cellHeight * COLOR_STEPS;
-    const glyphs = atlas.getContext('2d');
+    const sheet = document.createElement('canvas');
+    sheet.width = cellWidth * RAMP.length;
+    sheet.height = cellHeight * COLOR_STEPS;
+    const glyphs = sheet.getContext('2d', { willReadFrequently: true });
     if (!glyphs) return;
     glyphs.font = `600 semi-condensed ${fontSize}px ${family}`;
     glyphs.textAlign = 'center';
@@ -97,10 +101,12 @@ export function createAsciiRenderer(
         );
       });
     });
+    const { data } = glyphs.getImageData(0, 0, sheet.width, sheet.height);
+    atlas = new Uint32Array(data.buffer);
   };
 
   const render = () => {
-    if (!atlas || columns === 0 || rows === 0) return;
+    if (!atlas || !frame) return;
     depth.fill(0);
 
     const pitch = BASE_PITCH + pitchOffset + tiltX;
@@ -135,7 +141,15 @@ export function createAsciiRenderer(
       const cell = row * columns + column;
       if (inverseDepth <= depth[cell]) continue;
       depth[cell] = inverseDepth;
+      nearest[cell] = i;
+    }
 
+    framePixels.fill(0);
+    const frameWidth = columns * cellWidth;
+    const atlasWidth = RAMP.length * cellWidth;
+    for (let cell = 0; cell < depth.length; cell++) {
+      if (depth[cell] === 0) continue;
+      const i = nearest[cell];
       const nx = normals[i] * cosRoll - normals[i + 1] * sinRoll;
       const ny = normals[i] * sinRoll + normals[i + 1] * cosRoll;
       const nz = normals[i + 2];
@@ -144,27 +158,24 @@ export function createAsciiRenderer(
       const normalX = nx * cosYaw + nzPitched * sinYaw;
       const normalZ = nzPitched * cosYaw - nx * sinYaw;
       const facing = normalX * LIGHT_X + normalY * LIGHT_Y + normalZ * LIGHT_Z;
-      light[cell] = Math.max(0, (facing + LIGHT_WRAP) / (1 + LIGHT_WRAP));
-    }
+      const light = Math.max(0, (facing + LIGHT_WRAP) / (1 + LIGHT_WRAP));
 
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    for (let cell = 0; cell < depth.length; cell++) {
-      if (depth[cell] === 0) continue;
-      const brightness = Math.min(0.999, 0.04 + light[cell] * 0.96);
+      const brightness = Math.min(0.999, 0.04 + light * 0.96);
       const glyph = Math.floor(brightness * RAMP.length);
       const color = Math.floor(brightness * COLOR_STEPS);
-      context.drawImage(
-        atlas,
-        glyph * cellWidth,
-        color * cellHeight,
-        cellWidth,
-        cellHeight,
-        (cell % columns) * cellWidth,
-        Math.floor(cell / columns) * cellHeight,
-        cellWidth,
-        cellHeight,
-      );
+      let from = color * cellHeight * atlasWidth + glyph * cellWidth;
+      let to =
+        Math.floor(cell / columns) * cellHeight * frameWidth +
+        (cell % columns) * cellWidth;
+      for (let line = 0; line < cellHeight; line++) {
+        for (let x = 0; x < cellWidth; x++) {
+          framePixels[to + x] = atlas[from + x];
+        }
+        from += atlasWidth;
+        to += frameWidth;
+      }
     }
+    context.putImageData(frame, 0, 0);
   };
 
   const applyMorph = (progress: number) => {
@@ -313,7 +324,10 @@ export function createAsciiRenderer(
       columns = Math.ceil(canvas.width / cellWidth);
       rows = Math.ceil(canvas.height / cellHeight);
       depth = new Float32Array(columns * rows);
-      light = new Float32Array(columns * rows);
+      nearest = new Int32Array(columns * rows);
+      // Whole cells only; the canvas crops what hangs over its edge.
+      frame = context.createImageData(columns * cellWidth, rows * cellHeight);
+      framePixels = new Uint32Array(frame.data.buffer);
       // An odd stride keeps the skipped points spread around the tube.
       pointStride = height < 300 ? 3 : 1;
       buildAtlas(fontSize, family);

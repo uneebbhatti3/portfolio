@@ -6,11 +6,10 @@ import { usePlaying } from '@/lib/use-playing';
 
 const lahore: GlobePin = { location: [31.5204, 74.3587], label: 'Lahore' };
 
-const lahoreTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Karachi',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+// Pakistan is UTC+5 all year. Intl would load time zone data while the page
+// starts, which blocks slow phones for about 100 ms.
+const lahoreTime = () =>
+  new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(11, 16);
 
 function subscribe(onChange: () => void) {
   const timer = setInterval(onChange, 1000);
@@ -19,11 +18,7 @@ function subscribe(onChange: () => void) {
 
 /** The time in Lahore. Empty on the server, where it would already be stale. */
 export function LahoreTime() {
-  const time = useSyncExternalStore(
-    subscribe,
-    () => lahoreTime.format(new Date()),
-    () => '',
-  );
+  const time = useSyncExternalStore(subscribe, lahoreTime, () => '');
   return <span className="tabular-nums">{time}</span>;
 }
 
