@@ -6,7 +6,7 @@ The first hero was rejected as generic. This section wins over everything below 
 
 - Background is neutral near-black (`#0e0f10`). Blue is used only for buttons and the ASCII shape.
 - The name and headings use Instrument Sans. Martian Mono is for the terminal, the shape and small labels.
-- The knot is smaller and has no pause button. One link in the footer and the `motion` command pause every animation.
+- The knot is smaller and has no pause button. The `motion` command pauses every animation.
 - Magic UI: Bento Grid holds Work and About, Animated List holds Experience, Animated Beam draws the workshop agent, Icon Cloud sits beside the toolkit, Orbiting Circles surround Bloop, Globe is in Contact.
 - Toolkit repeats the previous site's section, icons included.
 - Token Talent HR has no link: its domain now serves a gambling site.

@@ -1,28 +1,28 @@
-import React from "react"
+import React from 'react';
 
-import { cn } from "@/lib/cn"
+import { cn } from '@/lib/cn';
 
 export interface OrbitingCirclesProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The class name for the component. */
-  className?: string
+  className?: string;
   /** The children nodes of the component. */
-  children?: React.ReactNode
+  children?: React.ReactNode;
   /** Holds the icons where they are. */
-  paused?: boolean
+  paused?: boolean;
   /** If true, the animation plays in reverse. */
-  reverse?: boolean
+  reverse?: boolean;
   /** The duration of the animation in seconds. */
-  duration?: number
+  duration?: number;
   /** Reserved for compatibility. The animation does not use this value. */
-  delay?: number
+  delay?: number;
   /** The radius of the orbit in pixels. */
-  radius?: number
+  radius?: number;
   /** If true, a path is displayed for the orbit. */
-  path?: boolean
+  path?: boolean;
   /** The size of the icon in pixels. */
-  iconSize?: number
+  iconSize?: number;
   /** The speed of the animation. */
-  speed?: number
+  speed?: number;
 }
 
 export function OrbitingCircles({
@@ -38,7 +38,7 @@ export function OrbitingCircles({
   style,
   ...props
 }: OrbitingCirclesProps) {
-  const calculatedDuration = duration / speed
+  const calculatedDuration = duration / speed;
   return (
     <>
       {path && (
@@ -58,30 +58,30 @@ export function OrbitingCircles({
         </svg>
       )}
       {React.Children.map(children, (child, index) => {
-        const angle = (360 / React.Children.count(children)) * index
+        const angle = (360 / React.Children.count(children)) * index;
         return (
           <div
             style={
               {
-                "--duration": calculatedDuration,
-                "--radius": radius,
-                "--angle": angle,
-                "--icon-size": `${iconSize}px`,
+                '--duration': calculatedDuration,
+                '--radius': radius,
+                '--angle': angle,
+                '--icon-size': `${iconSize}px`,
                 ...style,
               } as React.CSSProperties
             }
             className={cn(
               `animate-orbit absolute flex size-(--icon-size) transform-gpu items-center justify-center rounded-full`,
-              reverse && "[animation-direction:reverse]",
-              paused && "[animation-play-state:paused]",
-              className
+              reverse && '[animation-direction:reverse]',
+              paused && '[animation-play-state:paused]',
+              className,
             )}
             {...props}
           >
             {child}
           </div>
-        )
+        );
       })}
     </>
-  )
+  );
 }

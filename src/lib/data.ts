@@ -83,7 +83,6 @@ export const navLinks: NavLink[] = [
 export const socialLinks: NavLink[] = [
   { label: 'GitHub', href: 'https://github.com/uneebbhatti3' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/uneeb-bhatti/' },
-  // { label: "Blog", href: "https://uneebbhatti.vercel.app/blog" },
 ];
 
 export const contact = {
@@ -97,7 +96,7 @@ export const projects: Project[] = [
     title: 'StartupsClub',
     year: '2026 - Present',
     href: 'https://www.startupsclub.one/',
-    image: '/work/startupsclub.png',
+    image: '/work/startupsclub.webp',
     desc: 'Accountability platform for founders and developers: a daily standup, ship logs from GitHub commits, small clubs and six-week seasons. Our Final Year Project, built by a team of three where I lead the backend (NestJS API, Prisma, PostgreSQL, Docker, CI/CD). Our project proposal scored 9/10. The public site and waitlist are live.',
     tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
   },
@@ -106,7 +105,7 @@ export const projects: Project[] = [
     title: 'Hazri',
     year: '2026 - Present',
     href: 'https://hazri.io/',
-    image: '/work/hazri.png',
+    image: '/work/hazri.webp',
     desc: 'Multi-tenant school management SaaS for Pakistani schools, in English and Urdu. Covers attendance, fees, exams, timetables and notices, with separate access for owners, teachers, accounts staff and parents. Currently in development.',
     tags: ['Next.js', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Docker'],
   },
@@ -171,7 +170,6 @@ export const experience: ExperienceEntry[] = [
     when: 'Nov 2025 - Present',
     logo: '/acm.jpg',
   },
-  // { role: "Founder", org: "Codemaven Solutions", when: "Jul 2024 – May 2026" },
   {
     role: 'Backend Developer Intern',
     org: 'Token Talent HR',

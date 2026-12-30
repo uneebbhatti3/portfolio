@@ -47,7 +47,7 @@ npm run build        # production build (must pass before finishing a task)
 npm run start        # serve the production build
 npx tsc --noEmit     # type-check only (run after every code change)
 npm run lint         # ESLint
-npm test             # terminal command tests
+npm test             # terminal, OpenRouter and rate limit tests
 ```
 
 ## 4. Project structure
@@ -58,6 +58,7 @@ src/
 │   ├── globals.css          # Tailwind import, design tokens, @theme mapping, base rules
 │   ├── layout.tsx           # fonts, metadata, viewport, structured data
 │   ├── page.tsx             # page composition
+│   ├── agents/              # Bloop's prompt and the OpenRouter model
 │   └── api/chat/route.ts    # Bloop's endpoint
 ├── components/
 │   ├── Console.tsx          # shared terminal session (lines, shape, ask)
@@ -71,6 +72,7 @@ src/
     ├── commands.ts          # the command registry, read by terminal and palette
     ├── ascii-renderer.ts  shapes.ts
     ├── ask-bloop.ts         # chat request shared by terminal and chat panel
+    ├── rate-limit.ts        # questions allowed per visitor in /api/chat
     └── data.ts              # all content
 ```
 
@@ -105,11 +107,11 @@ The `@/*` path alias maps to `./src/*`.
 
 - **Tailwind utility classes only.** Do not add CSS modules, component stylesheets or inline style objects for values Tailwind can express.
 - `globals.css` should remain focused on imports, design tokens, `@theme inline` mapping and global accessibility/reduced-motion rules.
-- Use semantic color utilities backed by CSS variables: `bg-background`, `bg-card`, `bg-secondary`, `text-foreground`, `text-muted-foreground`, `border-input`, `text-brand-soft`.
+- Use semantic color utilities backed by CSS variables: `bg-background`, `bg-card`, `bg-secondary`, `text-foreground`, `text-muted-foreground`, `border-input`.
 - Do not hardcode component colors unless the existing design intentionally requires a documented exception.
 - Compose classes with `cn()` from `@/lib/cn`.
 - Avoid `!important`; add or extend a component variant instead.
-- Dark only. No light theme or toggle, and no pure or near black, including overlays and shadows.
+- Dark only, on neutral near-black (`--background`). No light theme or toggle, and no pure black.
 - Blue (`primary`) is for buttons, the ASCII shape and the dot in the header name only. Links, focus rings, beams, icons and the globe stay neutral. Use `text-primary-foreground`, not white, on blue.
 - Mobile-first, responsive down to 375px, and never introduce page-level horizontal scrolling.
 - Respect safe-area insets on notched devices.

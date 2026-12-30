@@ -37,7 +37,7 @@ function Line({ line }: { line: ConsoleLine }) {
     );
   }
   if (line.href) {
-    const external = !line.href.startsWith('#');
+    const external = !/^(#|mailto:)/.test(line.href);
     return (
       <p>
         <Link
@@ -125,7 +125,7 @@ export default function HeroTerminal() {
   return (
     <div id="terminal" onPointerDown={() => setSkipped(true)}>
       <Terminal
-        title="uneeb@lahore"
+        title="uneeb@terminal"
         sequence={introPlaying}
         onSequenceEnd={() => setSkipped(true)}
         output={{

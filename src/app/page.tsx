@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Activity, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, MessageCircle } from 'lucide-react';
@@ -30,6 +30,8 @@ import {
   talks,
 } from '@/lib/data';
 
+// Activity lets React hydrate each part on its own. Without it, a click while
+// the page loads waits for the whole page.
 function Section({
   id,
   className,
@@ -40,14 +42,16 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      tabIndex={-1}
-      aria-labelledby={`${id}-title`}
-      className={cn('py-16 lg:py-24', className)}
-    >
-      <Container>{children}</Container>
-    </section>
+    <Activity>
+      <section
+        id={id}
+        tabIndex={-1}
+        aria-labelledby={`${id}-title`}
+        className={cn('py-16 lg:py-24', className)}
+      >
+        <Container>{children}</Container>
+      </section>
+    </Activity>
   );
 }
 
@@ -147,10 +151,12 @@ export default function Home() {
               </div>
             </div>
 
-            <AsciiShape className="my-4 h-[210px] md:h-[320px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-0 lg:aspect-square lg:h-auto lg:self-center" />
+            <AsciiShape className="my-4 h-52.5 md:h-80 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-0 lg:aspect-square lg:h-auto lg:self-center" />
 
             <div className="min-w-0 lg:mt-8">
-              <HeroTerminal />
+              <Activity>
+                <HeroTerminal />
+              </Activity>
             </div>
           </Container>
         </section>
@@ -184,7 +190,7 @@ export default function Home() {
                         project.fit === 'cutout'
                           ? 'object-contain pt-5'
                           : 'object-cover',
-                        project.fit === 'screenshot' && 'object-left-top',
+                        project.fit === 'screenshot' && 'object-top-left',
                       )}
                     />
                   </div>
@@ -208,14 +214,11 @@ export default function Home() {
                 Two internships, a student community and a degree in progress.
               </p>
             </div>
-            <AnimatedList
-              delay={350}
-              className="min-h-[540px] sm:min-h-[492px]"
-            >
+            <AnimatedList delay={350} className="min-h-135 sm:min-h-123">
               {[...milestones].reverse().map(({ title, place, when, logo }) => (
                 <div
                   key={`${title}-${place}`}
-                  className="flex min-h-24 items-center gap-4 rounded-2xl border bg-card px-4 py-3 sm:min-h-[88px] sm:px-5"
+                  className="flex min-h-24 items-center gap-4 rounded-2xl border bg-card px-4 py-3 sm:min-h-22 sm:px-5"
                 >
                   <Image
                     src={logo}
@@ -393,10 +396,10 @@ export default function Home() {
         <Section id="contact" className="pb-10 lg:pb-14">
           <Card className="p-0 sm:p-0">
             {/* Behind the links on wide screens, cropped by the card's edge. */}
-            <ContactGlobe className="mx-auto mt-6 -mb-6 w-4/5 max-w-[420px] lg:absolute lg:-top-10 lg:-right-24 lg:m-0 lg:w-[660px] lg:max-w-none" />
+            <ContactGlobe className="mx-auto mt-6 -mb-6 w-4/5 max-w-105 lg:absolute lg:-top-10 lg:-right-24 lg:m-0 lg:w-165 lg:max-w-none" />
 
             {/* Lets drags reach the globe through the empty space. */}
-            <div className="pointer-events-none relative flex flex-col gap-10 p-6 *:pointer-events-auto sm:p-10 lg:min-h-[600px] lg:justify-between lg:p-14">
+            <div className="pointer-events-none relative flex flex-col gap-10 p-6 *:pointer-events-auto sm:p-10 lg:min-h-150 lg:justify-between lg:p-14">
               <div className="lg:w-[52%]">
                 <h2
                   id="contact-title"
@@ -463,7 +466,9 @@ export default function Home() {
         </Container>
       </footer>
 
-      <Assistant />
+      <Activity>
+        <Assistant />
+      </Activity>
     </ConsoleProvider>
   );
 }

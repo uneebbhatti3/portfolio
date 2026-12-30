@@ -43,7 +43,9 @@ function buildLlmsTxt(): string {
     ),
     ...section(
       'Experience',
-      experience.map((entry) => `- ${entry.role}, ${entry.org} (${entry.when})`),
+      experience.map(
+        (entry) => `- ${entry.role}, ${entry.org} (${entry.when})`,
+      ),
     ),
     ...section(
       'Education',

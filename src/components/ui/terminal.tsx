@@ -1,4 +1,4 @@
-"use client"
+'use client';
 
 import {
   Children,
@@ -10,29 +10,29 @@ import {
   useState,
   type ComponentType,
   type RefAttributes,
-} from "react"
+} from 'react';
 import {
   motion,
   useInView,
   type DOMMotionComponents,
   type HTMLMotionProps,
   type MotionProps,
-} from "motion/react"
+} from 'motion/react';
 
-import { cn } from "@/lib/cn"
+import { cn } from '@/lib/cn';
 
 interface SequenceContextValue {
-  completeItem: (index: number) => void
-  activeIndex: number
-  sequenceStarted: boolean
+  completeItem: (index: number) => void;
+  activeIndex: number;
+  sequenceStarted: boolean;
 }
 
-const SequenceContext = createContext<SequenceContextValue | null>(null)
+const SequenceContext = createContext<SequenceContextValue | null>(null);
 
-const useSequence = () => useContext(SequenceContext)
+const useSequence = () => useContext(SequenceContext);
 
-const ItemIndexContext = createContext<number | null>(null)
-const useItemIndex = () => useContext(ItemIndexContext)
+const ItemIndexContext = createContext<number | null>(null);
+const useItemIndex = () => useContext(ItemIndexContext);
 
 const motionElements = {
   article: motion.article,
@@ -47,25 +47,25 @@ const motionElements = {
   p: motion.p,
   section: motion.section,
   span: motion.span,
-} as const
+} as const;
 
 type MotionElementType = Extract<
   keyof DOMMotionComponents,
   keyof typeof motionElements
->
+>;
 type TerminalTypingMotionComponent = ComponentType<
-  Omit<HTMLMotionProps<"span">, "ref"> & RefAttributes<HTMLElement>
->
+  Omit<HTMLMotionProps<'span'>, 'ref'> & RefAttributes<HTMLElement>
+>;
 
 interface AnimatedSpanProps extends MotionProps {
   /** Content to be faded in. */
-  children: React.ReactNode
+  children: React.ReactNode;
   /** Delay in ms before animation starts (used when `sequence` is `false`). */
-  delay?: number
+  delay?: number;
   /** Custom CSS class for styling. */
-  className?: string
+  className?: string;
   /** If `true`, waits for viewport visibility before animating when unsequenced. */
-  startOnView?: boolean
+  startOnView?: boolean;
 }
 
 /** @param props.onAnimationComplete - Called when the animation finishes. */
@@ -77,21 +77,21 @@ export const AnimatedSpan = ({
   onAnimationComplete,
   ...props
 }: AnimatedSpanProps) => {
-  const elementRef = useRef<HTMLDivElement | null>(null)
+  const elementRef = useRef<HTMLDivElement | null>(null);
   const isInView = useInView(elementRef as React.RefObject<Element>, {
     amount: 0.3,
     once: true,
-  })
+  });
 
-  const sequence = useSequence()
-  const itemIndex = useItemIndex()
+  const sequence = useSequence();
+  const itemIndex = useItemIndex();
   const hasStarted =
     sequence !== null &&
     itemIndex !== null &&
     sequence.sequenceStarted &&
-    sequence.activeIndex >= itemIndex
+    sequence.activeIndex >= itemIndex;
 
-  const shouldAnimate = sequence ? hasStarted : startOnView ? isInView : true
+  const shouldAnimate = sequence ? hasStarted : startOnView ? isInView : true;
 
   return (
     <motion.div
@@ -101,31 +101,31 @@ export const AnimatedSpan = ({
       transition={{ duration: 0.3, delay: sequence ? 0 : delay / 1000 }}
       className={className}
       onAnimationComplete={(definition) => {
-        onAnimationComplete?.(definition)
+        onAnimationComplete?.(definition);
         // Also fires for the initial hidden state, which is not a completion.
-        if (!sequence || !hasStarted || itemIndex === null) return
-        sequence.completeItem(itemIndex)
+        if (!sequence || !hasStarted || itemIndex === null) return;
+        sequence.completeItem(itemIndex);
       }}
       {...props}
     >
       {children}
     </motion.div>
-  )
-}
+  );
+};
 
-interface TypingAnimationProps extends Omit<MotionProps, "children"> {
+interface TypingAnimationProps extends Omit<MotionProps, 'children'> {
   /** Text to be typed. */
-  children: string
+  children: string;
   /** Custom CSS class for styling. */
-  className?: string
+  className?: string;
   /** Milliseconds per character. */
-  duration?: number
+  duration?: number;
   /** Delay in ms before typing starts (used when `sequence` is `false`). */
-  delay?: number
+  delay?: number;
   /** The component type to render. */
-  as?: MotionElementType
+  as?: MotionElementType;
   /** If `true`, waits for viewport visibility before typing when unsequenced. */
-  startOnView?: boolean
+  startOnView?: boolean;
 }
 
 export const TypingAnimation = ({
@@ -133,105 +133,101 @@ export const TypingAnimation = ({
   className,
   duration = 60,
   delay = 0,
-  as: Component = "span",
+  as: Component = 'span',
   startOnView = true,
   ...props
 }: TypingAnimationProps) => {
-  if (typeof children !== "string") {
-    throw new Error("TypingAnimation: children must be a string. Received:")
+  if (typeof children !== 'string') {
+    throw new Error('TypingAnimation: children must be a string. Received:');
   }
 
   const MotionComponent = motionElements[
     Component
-  ] as TerminalTypingMotionComponent
+  ] as TerminalTypingMotionComponent;
 
-  const [displayedText, setDisplayedText] = useState<string>("")
-  const [delayPassed, setDelayPassed] = useState(false)
-  const elementRef = useRef<HTMLElement | null>(null)
+  const [displayedText, setDisplayedText] = useState<string>('');
+  const [delayPassed, setDelayPassed] = useState(false);
+  const elementRef = useRef<HTMLElement | null>(null);
   const isInView = useInView(elementRef as React.RefObject<Element>, {
     amount: 0.3,
     once: true,
-  })
+  });
 
-  const sequence = useSequence()
-  const itemIndex = useItemIndex()
-  const inSequence = sequence !== null && itemIndex !== null
+  const sequence = useSequence();
+  const itemIndex = useItemIndex();
+  const inSequence = sequence !== null && itemIndex !== null;
   const started = inSequence
     ? sequence.sequenceStarted && sequence.activeIndex >= itemIndex
-    : delayPassed
+    : delayPassed;
   const sequenceCompleteItemRef = useRef<
-    SequenceContextValue["completeItem"] | null
-  >(null)
-  const sequenceItemIndexRef = useRef<number | null>(null)
+    SequenceContextValue['completeItem'] | null
+  >(null);
+  const sequenceItemIndexRef = useRef<number | null>(null);
 
   useEffect(() => {
-    sequenceCompleteItemRef.current = sequence?.completeItem ?? null
-    sequenceItemIndexRef.current = itemIndex
-  }, [sequence?.completeItem, itemIndex])
+    sequenceCompleteItemRef.current = sequence?.completeItem ?? null;
+    sequenceItemIndexRef.current = itemIndex;
+  }, [sequence?.completeItem, itemIndex]);
 
   useEffect(() => {
-    if (inSequence || (startOnView && !isInView)) return
-    const startTimeout = setTimeout(() => setDelayPassed(true), delay)
-    return () => clearTimeout(startTimeout)
-  }, [delay, startOnView, isInView, inSequence])
+    if (inSequence || (startOnView && !isInView)) return;
+    const startTimeout = setTimeout(() => setDelayPassed(true), delay);
+    return () => clearTimeout(startTimeout);
+  }, [delay, startOnView, isInView, inSequence]);
 
   useEffect(() => {
-    let typingEffect: ReturnType<typeof setInterval> | null = null
+    let typingEffect: ReturnType<typeof setInterval> | null = null;
 
     if (started) {
-      let i = 0
+      let i = 0;
       typingEffect = setInterval(() => {
         if (i < children.length) {
-          setDisplayedText(children.substring(0, i + 1))
-          i++
+          setDisplayedText(children.substring(0, i + 1));
+          i++;
         } else {
           if (typingEffect !== null) {
-            clearInterval(typingEffect)
+            clearInterval(typingEffect);
           }
-          const completeItem = sequenceCompleteItemRef.current
-          const currentItemIndex = sequenceItemIndexRef.current
+          const completeItem = sequenceCompleteItemRef.current;
+          const currentItemIndex = sequenceItemIndexRef.current;
           if (completeItem && currentItemIndex !== null) {
-            completeItem(currentItemIndex)
+            completeItem(currentItemIndex);
           }
         }
-      }, duration)
+      }, duration);
     }
 
     return () => {
       if (typingEffect !== null) {
-        clearInterval(typingEffect)
+        clearInterval(typingEffect);
       }
-    }
-  }, [children, duration, started])
+    };
+  }, [children, duration, started]);
 
   return (
-    <MotionComponent
-      ref={elementRef}
-      className={className}
-      {...props}
-    >
+    <MotionComponent ref={elementRef} className={className} {...props}>
       {displayedText}
     </MotionComponent>
-  )
-}
+  );
+};
 
 interface TerminalProps {
   /** Label in the title bar. */
-  title: string
+  title: string;
   /** Props for the scrolling output area. */
-  output?: React.ComponentProps<"div">
+  output?: React.ComponentProps<'div'>;
   /** Stays below the output, outside the scrolling area. */
-  footer?: React.ReactNode
+  footer?: React.ReactNode;
   /** Called once every sequenced line has finished. */
-  onSequenceEnd?: () => void
+  onSequenceEnd?: () => void;
   /** Terminal content: a list of `TypingAnimation`/`AnimatedSpan`. */
-  children: React.ReactNode
+  children: React.ReactNode;
   /** Custom CSS class for styling. */
-  className?: string
+  className?: string;
   /** Enable auto sequencing so each line starts after the previous. */
-  sequence?: boolean
+  sequence?: boolean;
   /** Start sequencing when the terminal enters the viewport. */
-  startOnView?: boolean
+  startOnView?: boolean;
 }
 
 export const Terminal = ({
@@ -244,64 +240,71 @@ export const Terminal = ({
   sequence = true,
   startOnView = true,
 }: TerminalProps) => {
-  const containerRef = useRef<HTMLDivElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const isInView = useInView(containerRef as React.RefObject<Element>, {
     amount: 0.3,
     once: true,
-  })
+  });
 
-  const [activeIndex, setActiveIndex] = useState(0)
-  const sequenceHasStarted = sequence ? !startOnView || isInView : false
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sequenceHasStarted = sequence ? !startOnView || isInView : false;
 
   const contextValue = useMemo<SequenceContextValue | null>(() => {
-    if (!sequence) return null
+    if (!sequence) return null;
     return {
       completeItem: (index: number) => {
-        setActiveIndex((current) => (index === current ? current + 1 : current))
+        setActiveIndex((current) =>
+          index === current ? current + 1 : current,
+        );
       },
       activeIndex,
       sequenceStarted: sequenceHasStarted,
-    }
-  }, [sequence, activeIndex, sequenceHasStarted])
+    };
+  }, [sequence, activeIndex, sequenceHasStarted]);
 
-  const lineCount = Children.count(children)
-  const finished = sequence && activeIndex >= lineCount
+  const lineCount = Children.count(children);
+  const finished = sequence && activeIndex >= lineCount;
   useEffect(() => {
-    if (finished) onSequenceEnd?.()
-  }, [finished, onSequenceEnd])
+    if (finished) onSequenceEnd?.();
+  }, [finished, onSequenceEnd]);
 
   const wrappedChildren = useMemo(() => {
-    if (!sequence) return children
-    const array = Children.toArray(children)
+    if (!sequence) return children;
+    const array = Children.toArray(children);
     return array.map((child, index) => (
       <ItemIndexContext.Provider key={index} value={index}>
         {child as React.ReactNode}
       </ItemIndexContext.Provider>
-    ))
-  }, [children, sequence])
+    ));
+  }, [children, sequence]);
 
   const content = (
     <div
       ref={containerRef}
       className={cn(
-        "overflow-hidden rounded-lg border bg-card font-mono text-[13px] leading-[1.7] font-stretch-[87.5%] text-card-foreground",
-        className
+        'overflow-hidden rounded-lg border bg-card font-mono text-[13px] leading-[1.7] font-stretch-[87.5%] text-card-foreground',
+        className,
       )}
     >
-      <p className="border-b px-4 py-3 text-xs text-muted-foreground">{title}</p>
+      <p className="border-b px-4 py-3 text-xs text-muted-foreground">
+        {title}
+      </p>
       <div
         {...output}
-        className={cn("h-32 overflow-y-auto sm:h-44 px-4 py-3", output?.className)}
+        className={cn(
+          'h-32 overflow-y-auto sm:h-44 px-4 py-3',
+          output?.className,
+        )}
       >
         {wrappedChildren}
       </div>
       {footer}
     </div>
-  )
+  );
 
   return (
     <SequenceContext.Provider value={contextValue}>
       {content}
     </SequenceContext.Provider>
-  )
-}
+  );
+};

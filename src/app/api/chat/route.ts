@@ -6,6 +6,7 @@ import {
 } from '@google/adk';
 import rootAgent from '@/app/agents/agent';
 import { OpenRouterLlm } from '@/app/agents/openrouter-llm';
+import { isRateLimited } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -175,6 +176,15 @@ async function startReply(messages: ChatMessage[], requestSignal: AbortSignal) {
 }
 
 export async function POST(request: Request) {
+  // Vercel sets this header itself, so a visitor cannot fake it there.
+  const visitor =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  if (isRateLimited(visitor)) {
+    return new Response('Too many questions. Try again later.', {
+      status: 429,
+    });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

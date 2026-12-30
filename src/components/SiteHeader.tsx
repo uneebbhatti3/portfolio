@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { afterPaint } from '@/lib/after-paint';
 import { navLinks, resumePath } from '@/lib/data';
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
@@ -26,7 +27,7 @@ export default function SiteHeader() {
   const { setChatOpen } = useConsole();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  // The palette's code loads the first time someone opens it.
+  // The palette's code loads the first time someone reaches for it.
   const [paletteUsed, setPaletteUsed] = useState(false);
 
   // The open menu locks scrolling, so the jump waits until it has closed.
@@ -35,8 +36,15 @@ export default function SiteHeader() {
 
   const openPalette = () => {
     setPaletteUsed(true);
-    setMenuOpen(false);
-    setPaletteOpen(true);
+    afterPaint(() => {
+      setMenuOpen(false);
+      setPaletteOpen(true);
+    });
+  };
+
+  const onMenuOpenChange = (open: boolean) => {
+    if (open) afterPaint(() => setMenuOpen(true));
+    else setMenuOpen(false);
   };
 
   useEffect(() => {
@@ -45,8 +53,10 @@ export default function SiteHeader() {
         return;
       event.preventDefault();
       setPaletteUsed(true);
-      setMenuOpen(false);
-      setPaletteOpen((open) => !open);
+      afterPaint(() => {
+        setMenuOpen(false);
+        setPaletteOpen((open) => !open);
+      });
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -71,6 +81,8 @@ export default function SiteHeader() {
           ))}
           <Button
             variant="outline"
+            onPointerEnter={() => setPaletteUsed(true)}
+            onFocus={() => setPaletteUsed(true)}
             onClick={openPalette}
             aria-keyshortcuts="Control+K Meta+K"
             className="ml-3 font-mono text-xs"
@@ -80,7 +92,7 @@ export default function SiteHeader() {
           </Button>
         </nav>
 
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <Sheet open={menuOpen} onOpenChange={onMenuOpenChange}>
           <SheetTrigger asChild>
             <Button variant="outline" className="md:hidden">
               <Menu aria-hidden="true" />

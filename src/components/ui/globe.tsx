@@ -34,7 +34,7 @@ function project([lat, lon]: [number, number], phi: number, theta: number) {
 const GLOBE_CONFIG: COBEOptions = {
   width: 800,
   height: 800,
-  onRender: () => { },
+  onRender: () => {},
   devicePixelRatio: 2,
   phi: 0,
   theta: 0.35,
