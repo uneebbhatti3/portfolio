@@ -110,7 +110,7 @@ The `@/*` path alias maps to `./src/*`.
 - Compose classes with `cn()` from `@/lib/cn`.
 - Avoid `!important`; add or extend a component variant instead.
 - Dark only. No light theme or toggle, and no pure or near black, including overlays and shadows.
-- Blue (`primary`) is for buttons and the ASCII shape only. Links, focus rings, beams, icons and the globe stay neutral. Use `text-primary-foreground`, not white, on blue.
+- Blue (`primary`) is for buttons, the ASCII shape and the dot in the header name only. Links, focus rings, beams, icons and the globe stay neutral. Use `text-primary-foreground`, not white, on blue.
 - Mobile-first, responsive down to 375px, and never introduce page-level horizontal scrolling.
 - Respect safe-area insets on notched devices.
 
@@ -124,7 +124,7 @@ The `@/*` path alias maps to `./src/*`.
 
 - 2D canvas, no three.js, `aria-hidden`, capped at 30 fps, paused off screen and in hidden tabs.
 - Dragging must not block vertical touch scrolling.
-- At most one continuously moving element per viewport. Every looping animation takes its state from `usePlaying`, so the footer link and the `motion` command pause it, and it is still under reduced motion.
+- At most one continuously moving element per viewport. Every looping animation takes its state from `usePlaying`, so the `motion` command pauses it, and it is still under reduced motion.
 
 ## 6. Reusable UI primitives (`src/components/ui/`)
 

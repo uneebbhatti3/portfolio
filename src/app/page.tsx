@@ -8,7 +8,6 @@ import BloopCard from '@/components/BloopCard';
 import ConsoleProvider from '@/components/Console';
 import ContactGlobe, { LahoreTime } from '@/components/ContactGlobe';
 import HeroTerminal from '@/components/HeroTerminal';
-import MotionToggle from '@/components/MotionToggle';
 import SiteHeader from '@/components/SiteHeader';
 import ToolCloud from '@/components/ToolCloud';
 import WorkshopDiagram from '@/components/WorkshopDiagram';
@@ -459,9 +458,8 @@ export default function Home() {
 
       <footer className="pb-8 text-sm text-muted-foreground">
         {/* Leaves the right corner to Bloop. */}
-        <Container className="flex flex-wrap gap-x-6 gap-y-2 pr-24 md:pr-24">
+        <Container className="pr-24 md:pr-24">
           <p className="py-1">© {new Date().getFullYear()} Uneeb Bhatti</p>
-          <MotionToggle />
         </Container>
       </footer>
 

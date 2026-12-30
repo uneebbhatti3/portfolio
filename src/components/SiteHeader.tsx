@@ -58,9 +58,9 @@ export default function SiteHeader() {
         <Link
           href="#top"
           className="font-mono text-sm font-semibold"
-          aria-label="Uneeb Bhatti, back to top"
+          aria-label="uneeb.bhatti, back to top"
         >
-          uneeb bhatti
+          uneeb<span className="text-primary">.</span>bhatti
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

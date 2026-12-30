@@ -27,7 +27,6 @@ interface ConsoleValue {
   run: (input: string) => void;
   /** Whether looping animations may run. */
   motion: boolean;
-  toggleMotion: () => boolean;
   chatOpen: boolean;
   setChatOpen: (open: boolean) => void;
 }
@@ -151,7 +150,6 @@ export default function ConsoleProvider({ children }: { children: ReactNode }) {
         busy,
         run,
         motion,
-        toggleMotion,
         chatOpen,
         setChatOpen,
       }}
