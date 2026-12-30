@@ -20,7 +20,7 @@ Current Vercel deployment: [uneebbhatti.vercel.app](https://uneebbhatti.vercel.a
 - **three.js** — fixed interactive wireframe scene
 - **Inter + JetBrains Mono** via `next/font`
 
-There is currently no backend, database, authentication layer or required environment variable.
+The only backend is `/api/chat`, for the Bloop assistant. There is no database or authentication layer.
 
 ## Local development
 
@@ -118,7 +118,10 @@ Typical deployment flow:
 3. Build with the default Next.js settings.
 4. Connect a custom domain in Vercel when available.
 
-No environment variables are currently required.
+The Bloop chat needs these server-only variables. Never prefix them with `NEXT_PUBLIC_`.
+
+- `OPENROUTER_API_KEY`: free, fast models that answer first. Without it, Gemini answers everything.
+- `GEMINI_API_KEY`: the fallback when OpenRouter fails, is slow or reaches its daily limit.
 
 ## Repository guidance for coding agents
 

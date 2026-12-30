@@ -181,7 +181,7 @@ const rootAgent = new LlmAgent({
   description:
     "Portfolio guide for Uneeb Bhatti, a full-stack developer in Lahore. Answers visitors' questions about his projects, skills, experience, education and AI agents workshop, and shares his contact details.",
   instruction,
-  model: 'gemini-flash-latest',
+  model: 'gemini-flash-lite-latest',
 });
 
 export default rootAgent;

@@ -36,7 +36,7 @@ The site is a single page. Its hero pairs a live ASCII shape with a working term
 | Fonts           | `next/font/google`: Instrument Sans (`--font-instrument`), Martian Mono (`--font-martian`) |
 | Package manager | npm                                                                             |
 
-The only backend is `/api/chat` (Bloop, Google ADK with Gemini). Do not add a database, auth or environment variables without being asked.
+The only backend is `/api/chat` (Bloop, Google ADK on OpenRouter's free models, with Gemini as the fallback). Do not add a database, auth or environment variables without being asked.
 
 ## 3. Commands
 
