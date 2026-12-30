@@ -9,14 +9,7 @@ import {
 } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import {
-  ArrowUp,
-  ArrowUpRight,
-  ChevronDown,
-  RotateCcw,
-  Square,
-  X,
-} from 'lucide-react';
+import { ArrowUp, ArrowUpRight, RotateCcw, Square, X } from 'lucide-react';
 import BloopText from '@/components/BloopText';
 import {
   deriveMood,
@@ -202,7 +195,7 @@ export default function Assistant() {
         tabIndex={-1}
         inert={!open}
         className={cn(
-          'flex h-[min(36rem,calc(100svh-6.5rem))] w-[min(25rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border bg-popover outline-none md:h-[min(36rem,calc(100svh-11rem))]',
+          'flex h-144 max-h-[calc(100svh-6.5rem)] w-100 max-w-[calc(100vw-2rem)] flex-none origin-bottom-right flex-col overflow-hidden rounded-3xl border bg-popover outline-none md:max-h-[calc(100svh-11rem)]',
           'transition-[opacity,transform] duration-200 ease-emil',
           open
             ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
@@ -240,7 +233,7 @@ export default function Assistant() {
           </div>
         </header>
 
-        <div ref={listRef} className="flex-1 overflow-y-auto p-4">
+        <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto p-4">
           {messages.length === 0 && (
             <>
               <p className="text-xl leading-snug font-semibold tracking-[-.02em]">
@@ -390,12 +383,11 @@ export default function Assistant() {
         onFocus={() => void loadBloop()}
         onClick={() => (open ? close() : setOpen(true))}
         className={cn(
-          'pointer-events-auto grid size-14 place-items-center rounded-full transition-[scale] duration-150 active:scale-[.97] max-md:hidden',
-          open && 'border bg-secondary',
+          'pointer-events-auto size-14 rounded-full transition-[scale] duration-150 active:scale-[.97] max-md:hidden',
           terminalInView && !open && 'max-lg:invisible',
         )}
       >
-        {open ? <ChevronDown className="size-5" aria-hidden /> : <StillBloop />}
+        <StillBloop />
       </button>
     </div>
   );
