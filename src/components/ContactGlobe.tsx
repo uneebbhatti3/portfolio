@@ -1,8 +1,10 @@
 'use client';
 
 import { useRef, useSyncExternalStore } from 'react';
-import { Globe } from '@/components/ui/globe';
+import { Globe, type GlobePin } from '@/components/ui/globe';
 import { usePlaying } from '@/lib/use-playing';
+
+const lahore: GlobePin = { location: [31.5204, 74.3587], label: 'Lahore' };
 
 const lahoreTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Karachi',
@@ -31,7 +33,7 @@ export default function ContactGlobe({ className }: { className?: string }) {
 
   return (
     <div ref={ref} className={className}>
-      <Globe playing={playing} />
+      <Globe playing={playing} pin={lahore} />
     </div>
   );
 }

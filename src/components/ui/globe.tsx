@@ -2,22 +2,41 @@
 
 import { useEffect, useRef } from 'react';
 import type { COBEOptions } from 'cobe';
+import { MapPin } from 'lucide-react';
 import { useMotionValue, useSpring } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 
 const MOVEMENT_DAMPING = 1400;
 
-const LAHORE: [number, number] = [31.5204, 74.3587];
+export interface GlobePin {
+  /** Latitude and longitude in degrees, north and east positive. */
+  location: [number, number];
+  label: string;
+}
+
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+/** Where cobe draws a place, as offsets from the centre in globe radii. */
+function project([lat, lon]: [number, number], phi: number, theta: number) {
+  const latitude = toRadians(lat);
+  const turn = phi + toRadians(lon);
+  const depth = -Math.cos(latitude) * Math.sin(turn);
+  return {
+    x: Math.cos(latitude) * Math.cos(turn),
+    y: Math.sin(latitude) * Math.cos(theta) - depth * Math.sin(theta),
+    // Positive on the side facing the viewer.
+    z: Math.sin(latitude) * Math.sin(theta) + depth * Math.cos(theta),
+  };
+}
 
 // cobe draws on WebGL, so its colours are RGB triples and not design tokens.
 const GLOBE_CONFIG: COBEOptions = {
   width: 800,
   height: 800,
-  onRender: () => {},
+  onRender: () => { },
   devicePixelRatio: 2,
-  // Turns Lahore to the front.
-  phi: Math.PI * 1.5 - (LAHORE[1] * Math.PI) / 180,
+  phi: 0,
   theta: 0.35,
   dark: 1,
   diffuse: 1.2,
@@ -26,13 +45,14 @@ const GLOBE_CONFIG: COBEOptions = {
   baseColor: [0.32, 0.32, 0.33],
   markerColor: [1, 1, 1],
   glowColor: [0.13, 0.13, 0.135],
-  markers: [{ location: LAHORE, size: 0.07 }],
+  markers: [],
 };
 
 export function Globe({
   className,
   config = GLOBE_CONFIG,
   playing = true,
+  pin,
 }: {
   /** The css classes for the component. */
   className?: string;
@@ -40,7 +60,10 @@ export function Globe({
   config?: COBEOptions;
   /** Whether the globe sways. It can be dragged either way. */
   playing?: boolean;
+  /** A labelled place, which the globe turns to the front. Keep it stable. */
+  pin?: GlobePin;
 }) {
+  const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const swayRef = useRef(0);
   const playingRef = useRef(playing);
@@ -85,6 +108,7 @@ export function Globe({
     onResize();
 
     // Compiling the shaders blocks the page, so it waits until the globe is near.
+    const front = pin ? Math.PI * 1.5 - toRadians(pin.location[1]) : config.phi;
     let globe: ReturnType<typeof import('cobe').default> | null = null;
     let near = false;
     let requested = false;
@@ -105,10 +129,17 @@ export function Globe({
         onRender: (state) => {
           if (playingRef.current && !pointerInteracting.current)
             swayRef.current += 0.006;
-          // Sways instead of spinning, so the marker never leaves the front.
-          state.phi =
-            (config.phi ?? 0) + Math.sin(swayRef.current) * 0.45 + rs.get();
+          // Sways instead of spinning, so the pin never leaves the front.
+          state.phi = front + Math.sin(swayRef.current) * 0.45 + rs.get();
           config.onRender(state);
+          if (pin && pinRef.current) {
+            const { x, y, z } = project(pin.location, state.phi, config.theta);
+            // cobe's globe fills 80% of its canvas.
+            const radius = widthRef.current * 0.4;
+            const centre = widthRef.current / 2;
+            pinRef.current.style.transform = `translate(${centre + x * radius}px, ${centre - y * radius}px)`;
+            pinRef.current.style.opacity = z > 0.1 ? '1' : '0';
+          }
           state.width = widthRef.current * 2;
           state.height = widthRef.current * 2;
         },
@@ -136,10 +167,10 @@ export function Globe({
       globe?.destroy();
       window.removeEventListener('resize', onResize);
     };
-  }, [rs, config]);
+  }, [rs, config, pin]);
 
   return (
-    <div className={cn('aspect-square w-full', className)}>
+    <div className={cn('relative aspect-square w-full', className)}>
       <canvas
         aria-hidden="true"
         className={cn(
@@ -154,6 +185,21 @@ export function Globe({
           e.touches[0] && updateMovement(e.touches[0].clientX)
         }
       />
+      {pin && (
+        <div
+          ref={pinRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-200"
+        >
+          {/* The pin's tip sits 2/24 above the icon's lower edge. */}
+          <div className="absolute -bottom-0.75 left-0 flex -translate-x-1/2 flex-col items-center gap-1">
+            <span className="rounded-full border border-input bg-background px-2.5 py-0.5 text-sm font-medium whitespace-nowrap">
+              {pin.label}
+            </span>
+            <MapPin className="size-9 fill-foreground stroke-background" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
