@@ -113,7 +113,7 @@ export const projects: Project[] = [
   {
     slug: 'the-buff',
     title: 'The Buff',
-    year: '2026 - Present',
+    year: '2026',
     href: 'https://thebuffdetailing.vercel.app/',
     image: '/work/the-buff-home.webp',
     fit: 'screenshot',
