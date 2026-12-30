@@ -23,7 +23,7 @@ import { useInView } from '@/lib/use-in-view';
 
 const StillBloop = () => (
   <Image
-    src="/bloop.webp"
+    src="/bloop-hoodie.webp"
     alt=""
     width={56}
     height={56}

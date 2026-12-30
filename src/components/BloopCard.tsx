@@ -40,7 +40,7 @@ export default function BloopCard({ className }: { className?: string }) {
         aria-hidden="true"
         className="relative -mt-2 flex h-64 items-center justify-center"
       >
-        <Image src="/bloop.webp" alt="" width={84} height={84} />
+        <Image src="/bloop-hoodie.webp" alt="" width={84} height={84} />
         <OrbitingCircles
           radius={72}
           iconSize={26}
